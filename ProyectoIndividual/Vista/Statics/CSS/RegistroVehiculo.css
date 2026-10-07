@@ -1,0 +1,363 @@
+﻿/* ===== ESTILOS ADICIONALES PARA REGISTRO DE VEHÍCULOS ===== */
+
+/* Contenedor principal */
+.registro-container {
+    padding: 20px 0;
+    animation: fadeInUp 0.6s ease;
+}
+
+/* Tarjeta de acceso */
+.access-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+}
+
+    .access-card:hover {
+        border-color: rgba(0, 255, 200, 0.1);
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+    }
+
+/* Encabezado */
+.access-header {
+    background: rgba(0, 255, 200, 0.05);
+    padding: 20px 30px;
+    border-bottom: 2px solid rgba(0, 255, 200, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .access-header h4 {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+        letter-spacing: 2px;
+    }
+
+        .access-header h4 i {
+            color: #00ffc8;
+            margin-right: 12px;
+        }
+
+    .access-header .header-badge {
+        background: rgba(0, 255, 200, 0.1);
+        color: #00ffc8;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+    .access-header small {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.85rem;
+    }
+
+/* Icono de vehículo */
+.vehicle-icon {
+    font-size: 3rem;
+    color: #d4af37;
+    text-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+    transition: all 0.3s ease;
+}
+
+    .vehicle-icon:hover {
+        transform: scale(1.1) rotate(-5deg);
+        text-shadow: 0 0 50px rgba(212, 175, 55, 0.4);
+    }
+
+/* Paneles de sección */
+.vehicle-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 25px;
+    transition: all 0.3s ease;
+}
+
+    .vehicle-panel:hover {
+        border-color: rgba(0, 255, 200, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+.section-title {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+    .section-title i {
+        color: #00ffc8;
+        margin-right: 10px;
+    }
+
+/* Formularios */
+.form-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+    .form-label i {
+        color: #00ffc8;
+        margin-right: 6px;
+    }
+
+    .form-label .text-danger {
+        color: #ff6b6b !important;
+        font-size: 1rem;
+    }
+
+.form-control, .form-select {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 2px solid rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    padding: 12px 18px !important;
+    font-size: 0.95rem !important;
+    transition: all 0.3s ease !important;
+}
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: #00ffc8 !important;
+        box-shadow: 0 0 30px rgba(0, 255, 200, 0.05) !important;
+        color: #ffffff !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .form-select option {
+        background-color: #1a1a2e !important;
+        color: #ffffff !important;
+    }
+
+.info-text {
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 0.75rem;
+    margin-top: 5px;
+    display: block;
+}
+
+    .info-text i {
+        color: #d4af37;
+        margin-right: 5px;
+    }
+
+/* Botones */
+.btn-military {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    border: none;
+    color: #0a0e17;
+    font-weight: 700;
+    padding: 14px 35px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.9rem;
+    box-shadow: 0 5px 25px rgba(0, 255, 200, 0.2);
+}
+
+    .btn-military:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 35px rgba(0, 255, 200, 0.4);
+        color: #0a0e17;
+    }
+
+    .btn-military i {
+        margin-right: 10px;
+    }
+
+.btn-back {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 600;
+    padding: 12px 25px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .btn-back i {
+        margin-right: 8px;
+    }
+
+/* ===== ANIMACIONES ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .access-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px 20px;
+    }
+
+        .access-header h4 {
+            font-size: 1.1rem;
+        }
+
+    .vehicle-icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    .registro-container {
+        padding: 10px 0;
+    }
+
+    .access-header {
+        padding: 12px 15px;
+    }
+
+        .access-header h4 {
+            font-size: 0.95rem;
+        }
+
+        .access-header small {
+            font-size: 0.7rem;
+        }
+
+    .card-body {
+        padding: 15px !important;
+    }
+
+    .vehicle-panel {
+        padding: 15px;
+    }
+
+    .section-title {
+        font-size: 0.85rem;
+    }
+
+    .form-control, .form-select {
+        font-size: 0.85rem !important;
+        padding: 10px 15px !important;
+    }
+
+    .btn-military {
+        width: 100%;
+        justify-content: center;
+        padding: 12px;
+        font-size: 0.85rem;
+    }
+
+    .btn-back {
+        width: 100%;
+        justify-content: center;
+        padding: 10px;
+        font-size: 0.8rem;
+    }
+
+    .mt-4.d-flex.gap-3 {
+        flex-direction: column;
+        gap: 10px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .access-header h4 {
+        font-size: 0.85rem;
+    }
+
+    .vehicle-icon {
+        font-size: 2rem;
+    }
+
+    .section-title {
+        font-size: 0.75rem;
+    }
+
+    .form-label {
+        font-size: 0.7rem;
+    }
+
+    .vehicle-panel {
+        padding: 10px;
+    }
+
+    .btn-military {
+        font-size: 0.75rem;
+        padding: 10px;
+    }
+
+    .btn-back {
+        font-size: 0.7rem;
+        padding: 8px;
+    }
+}
+
+/* Estilo para el campo de número */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* Badge de estado */
+.status-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 50px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+    .status-badge.active {
+        background: rgba(0, 255, 200, 0.1);
+        color: #00ffc8;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+    .status-badge.edit {
+        background: rgba(212, 175, 55, 0.1);
+        color: #d4af37;
+        border: 1px solid rgba(212, 175, 55, 0.1);
+    }

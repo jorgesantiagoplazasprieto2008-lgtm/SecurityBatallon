@@ -1,0 +1,421 @@
+﻿/* ===== ESTILOS ADICIONALES ===== */
+.listado-container {
+    padding: 20px 0;
+    animation: fadeInUp 0.6s ease;
+}
+
+.access-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+}
+
+    .access-card:hover {
+        border-color: rgba(0, 255, 200, 0.1);
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+    }
+
+.access-header {
+    background: rgba(0, 255, 200, 0.05);
+    padding: 20px 30px;
+    border-bottom: 2px solid rgba(0, 255, 200, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .access-header h4 {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+        letter-spacing: 2px;
+    }
+
+        .access-header h4 i {
+            color: #00ffc8;
+            margin-right: 12px;
+        }
+
+    .access-header small {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.85rem;
+    }
+
+    .access-header .header-badge {
+        background: rgba(0, 255, 200, 0.1);
+        color: #00ffc8;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+/* ===== FILTROS ===== */
+.filtros-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.form-control-military {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 2px solid rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    padding: 12px 18px !important;
+    font-size: 0.95rem !important;
+    transition: all 0.3s ease !important;
+}
+
+    .form-control-military:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: #00ffc8 !important;
+        box-shadow: 0 0 30px rgba(0, 255, 200, 0.05) !important;
+        color: #ffffff !important;
+    }
+
+    .form-control-military::placeholder {
+        color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+.btn-military {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    border: none;
+    color: #0a0e17;
+    font-weight: 700;
+    padding: 12px 25px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+}
+
+    .btn-military:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 35px rgba(0, 255, 200, 0.3);
+        color: #0a0e17;
+    }
+
+    .btn-military i {
+        margin-right: 8px;
+    }
+
+.btn-military-outline {
+    background: transparent;
+    border: 2px solid rgba(0, 255, 200, 0.3);
+    color: #00ffc8;
+    font-weight: 600;
+    padding: 10px 25px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+}
+
+    .btn-military-outline:hover {
+        background: rgba(0, 255, 200, 0.1);
+        border-color: #00ffc8;
+        color: #00ffc8;
+        transform: translateY(-2px);
+    }
+
+    .btn-military-outline i {
+        margin-right: 8px;
+    }
+
+/* ===== TARJETAS DE PERSONAL ===== */
+.personal-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+    height: 100%;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    backdrop-filter: blur(15px);
+    position: relative;
+    overflow: hidden;
+}
+
+    .personal-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(0, 255, 200, 0.2);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .personal-card.card-activo {
+        border-left: 4px solid #00ffc8;
+    }
+
+    .personal-card.card-inactivo {
+        border-left: 4px solid #ff6b6b;
+        opacity: 0.7;
+    }
+
+    .personal-card .photo-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 15px;
+    }
+
+        .personal-card .photo-container img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(0, 255, 200, 0.2);
+            padding: 3px;
+            background: rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+            .personal-card .photo-container img:hover {
+                border-color: #00ffc8;
+                transform: scale(1.05);
+            }
+
+        .personal-card .photo-container .status-dot {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #0a0e17;
+        }
+
+            .personal-card .photo-container .status-dot.activo {
+                background: #00ffc8;
+                box-shadow: 0 0 15px rgba(0, 255, 200, 0.3);
+            }
+
+            .personal-card .photo-container .status-dot.inactivo {
+                background: #ff6b6b;
+                box-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+            }
+
+    .personal-card .status-badge {
+        display: inline-block;
+        padding: 3px 15px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+        .personal-card .status-badge.activo {
+            background: rgba(0, 255, 200, 0.15);
+            color: #00ffc8;
+            border: 1px solid rgba(0, 255, 200, 0.1);
+        }
+
+        .personal-card .status-badge.inactivo {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+        }
+
+    .personal-card .nombre-personal {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+
+    .personal-card .info-personal {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.85rem;
+        margin-bottom: 15px;
+    }
+
+    .personal-card .info-detalles {
+        text-align: left;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+        .personal-card .info-detalles p {
+            margin: 5px 0;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+
+            .personal-card .info-detalles p strong {
+                color: rgba(255, 255, 255, 0.4);
+                font-weight: 600;
+                min-width: 100px;
+                display: inline-block;
+            }
+
+    .personal-card .acciones {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+        .personal-card .acciones .btn-accion {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+            .personal-card .acciones .btn-accion:hover {
+                transform: scale(1.1);
+            }
+
+        .personal-card .acciones .btn-editar {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+            .personal-card .acciones .btn-editar:hover {
+                background: rgba(212, 175, 55, 0.3);
+            }
+
+        .personal-card .acciones .btn-desactivar {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.2);
+        }
+
+            .personal-card .acciones .btn-desactivar:hover {
+                background: rgba(255, 107, 107, 0.3);
+            }
+
+        .personal-card .acciones .btn-activar {
+            background: rgba(0, 255, 200, 0.15);
+            color: #00ffc8;
+            border: 1px solid rgba(0, 255, 200, 0.2);
+        }
+
+            .personal-card .acciones .btn-activar:hover {
+                background: rgba(0, 255, 200, 0.3);
+            }
+
+/* ===== PAGINACIÓN ===== */
+.pagination-container {
+    margin-top: 25px;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+    .empty-state i {
+        font-size: 4rem;
+        display: block;
+        margin-bottom: 20px;
+        color: rgba(255, 255, 255, 0.05);
+    }
+
+    .empty-state h5 {
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 10px;
+    }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .access-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px 20px;
+    }
+
+        .access-header h4 {
+            font-size: 1.1rem;
+        }
+}
+
+@media (max-width: 768px) {
+    .listado-container {
+        padding: 10px 0;
+    }
+
+    .access-header {
+        padding: 12px 15px;
+    }
+
+        .access-header h4 {
+            font-size: 0.95rem;
+        }
+
+    .personal-card {
+        padding: 15px;
+    }
+
+        .personal-card .photo-container {
+            width: 80px;
+            height: 80px;
+        }
+
+        .personal-card .acciones .btn-accion {
+            width: 32px;
+            height: 32px;
+            font-size: 0.8rem;
+        }
+}
+
+@media (max-width: 576px) {
+    .access-header h4 {
+        font-size: 0.85rem;
+    }
+
+    .personal-card .nombre-personal {
+        font-size: 0.95rem;
+    }
+
+    .personal-card .info-detalles p {
+        font-size: 0.75rem;
+    }
+
+        .personal-card .info-detalles p strong {
+            min-width: 70px;
+        }
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeInUp 0.6s ease forwards;
+}

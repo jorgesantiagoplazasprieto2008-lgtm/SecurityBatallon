@@ -1,0 +1,458 @@
+// ========================================================
+// CONTROL DE ACCESO MILITAR - SISTEMA BIOMÉTRICO WEBRTC
+// Batallón de Drones • Módulo Táctico
+// ========================================================
+
+// ===== VARIABLES GLOBALES =====
+let stream = null;
+let ultimaCapturaBase64 = null;
+
+// ===== OBTENCIÓN DINÁMICA DE ELEMENTOS DEL DOM =====
+// Evita referencias desactualizadas tras ciclos de UpdatePanel
+function getCamElements() {
+    return {
+        video: document.getElementById('video'),
+        canvas: document.getElementById('canvas'),
+        imgCaptura: document.getElementById('imgCaptura'),
+        estadoCamara: document.getElementById('estadoCamara'),
+        cameraPlaceholder: document.getElementById('cameraPlaceholder'),
+        hfImagen: document.getElementById('hfImagenBase64') || document.querySelector('[id$="hfImagenBase64"]'),
+        btnValidar: document.getElementById('btnValidarFacial') || document.querySelector('[id$="btnValidarFacial"]'),
+        pnlBiometrico: document.getElementById('pnlBiometrico')
+    };
+}
+
+// ===== INICIAR SENSOR DE CÁMARA =====
+function iniciarCamara() {
+    const el = getCamElements();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error('❌ API de cámara no disponible en este navegador/contexto');
+        if (el.estadoCamara) {
+            el.estadoCamara.textContent = '❌ Navegador sin soporte WebRTC o contexto no seguro (HTTPS/localhost)';
+            el.estadoCamara.style.color = '#ff6b6b';
+        }
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Sensor no compatible',
+                text: 'El navegador no permite el acceso a la cámara o el sitio no se ejecuta bajo HTTPS / localhost.',
+                background: '#0a0e17',
+                color: '#ffffff',
+                confirmButtonColor: '#00ffc8'
+            });
+        }
+        return;
+    }
+
+    if (el.estadoCamara) {
+        el.estadoCamara.textContent = '⏳ Activando sensor biométrico...';
+        el.estadoCamara.style.color = '#ffd700';
+    }
+
+    // Detener stream previo si existiese
+    if (stream && stream.active) {
+        try {
+            stream.getTracks().forEach(t => t.stop());
+        } catch (e) { }
+    }
+
+    navigator.mediaDevices.getUserMedia({
+        video: {
+            facingMode: 'user',
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+        },
+        audio: false
+    })
+    .then(function (mediaStream) {
+        stream = mediaStream;
+        const currentEl = getCamElements();
+
+        if (currentEl.video) {
+            currentEl.video.srcObject = mediaStream;
+            currentEl.video.muted = true;
+            currentEl.video.setAttribute('muted', '');
+            currentEl.video.setAttribute('playsinline', '');
+            currentEl.video.style.display = 'block';
+
+            currentEl.video.onloadedmetadata = function () {
+                currentEl.video.play().catch(function (err) {
+                    console.log('Video play diferido:', err);
+                });
+            };
+            currentEl.video.play().catch(function (err) {
+                console.log('Video play inmediato:', err);
+            });
+        }
+
+        if (currentEl.cameraPlaceholder) {
+            currentEl.cameraPlaceholder.style.display = 'none';
+        }
+
+        if (currentEl.estadoCamara) {
+            currentEl.estadoCamara.textContent = '✅ Sensor biométrico activo';
+            currentEl.estadoCamara.style.color = '#00ffc8';
+        }
+
+        // Restaurar snapshot previo si existe
+        restaurarSnapshotVisual();
+
+        console.log('✅ Sensor biométrico conectado correctamente');
+    })
+    .catch(function (error) {
+        console.error('❌ Error al acceder a la cámara:', error);
+        const currentEl = getCamElements();
+        if (currentEl.estadoCamara) {
+            currentEl.estadoCamara.textContent = '❌ Error de sensor: ' + error.message;
+            currentEl.estadoCamara.style.color = '#ff6b6b';
+        }
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Fallo de Conexión a la Cámara',
+                text: 'No se pudo acceder al dispositivo de video. Verifique los permisos en el navegador.\n\nDetalle: ' + error.message,
+                background: '#0a0e17',
+                color: '#ffffff',
+                confirmButtonColor: '#00ffc8'
+            });
+        }
+    });
+}
+
+// ===== DETENER SENSOR DE CÁMARA =====
+function detenerCamara() {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    const el = getCamElements();
+    if (el.video) {
+        el.video.srcObject = null;
+        el.video.style.display = 'none';
+    }
+    if (el.cameraPlaceholder) {
+        el.cameraPlaceholder.style.display = 'block';
+    }
+    if (el.estadoCamara) {
+        el.estadoCamara.textContent = '⏹️ Sensor biométrico en reposo';
+        el.estadoCamara.style.color = 'rgba(255,255,255,0.4)';
+    }
+    console.log('⏹️ Sensor biométrico detenido');
+}
+
+// ===== CAPTURAR FOTOGRAMA =====
+function capturarImagen() {
+    const el = getCamElements();
+
+    if (!stream || !stream.active) {
+        console.warn('⚠️ Intento de captura sin cámara encendida');
+        return false;
+    }
+
+    if (!el.video) {
+        console.error('❌ Elemento video no encontrado en el DOM');
+        return false;
+    }
+
+    try {
+        let canvas = el.canvas;
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'canvas';
+            canvas.style.display = 'none';
+            document.body.appendChild(canvas);
+        }
+
+        const w = (el.video.videoWidth && el.video.videoWidth > 0) ? el.video.videoWidth : 640;
+        const h = (el.video.videoHeight && el.video.videoHeight > 0) ? el.video.videoHeight : 480;
+
+        canvas.width = w;
+        canvas.height = h;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(el.video, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+        if (!dataUrl || dataUrl.length < 100) {
+            console.error('❌ Error: El fotograma capturado está vacío');
+            return false;
+        }
+
+        // 1. Mostrar de inmediato la foto en la snapshot
+        if (el.imgCaptura) {
+            el.imgCaptura.src = dataUrl;
+            el.imgCaptura.classList.add('has-image');
+            el.imgCaptura.style.borderColor = '#00ffc8';
+            el.imgCaptura.style.boxShadow = '0 0 14px rgba(0, 255, 200, 0.45)';
+        }
+
+        // 2. Guardar en memoria y sessionStorage para persistencia ante postbacks
+        ultimaCapturaBase64 = dataUrl;
+        try {
+            sessionStorage.setItem('snapshotReciente', dataUrl);
+        } catch (e) { }
+
+        // 3. Pasar al campo oculto para el servidor ASP.NET
+        if (el.hfImagen) {
+            el.hfImagen.value = dataUrl;
+        }
+
+        if (el.estadoCamara) {
+            el.estadoCamara.textContent = '✅ Fotograma capturado (' + w + 'x' + h + ')';
+            el.estadoCamara.style.color = '#00ffc8';
+        }
+
+        console.log('📸 Fotograma capturado con éxito (' + w + 'x' + h + ')');
+        return true;
+    } catch (error) {
+        console.error('❌ Error al capturar imagen:', error);
+        if (el.estadoCamara) {
+            el.estadoCamara.textContent = '❌ Error al capturar: ' + error.message;
+            el.estadoCamara.style.color = '#ff6b6b';
+        }
+        return false;
+    }
+}
+
+// ===== RESTAURAR MINIATURA SNAPSHOT =====
+function restaurarSnapshotVisual() {
+    const el = getCamElements();
+    const snap = ultimaCapturaBase64 || sessionStorage.getItem('snapshotReciente');
+    if (snap && el.imgCaptura) {
+        el.imgCaptura.src = snap;
+        el.imgCaptura.classList.add('has-image');
+        el.imgCaptura.style.borderColor = '#00ffc8';
+        el.imgCaptura.style.boxShadow = '0 0 10px rgba(0, 255, 200, 0.3)';
+    }
+    if (snap && el.hfImagen && !el.hfImagen.value) {
+        el.hfImagen.value = snap;
+    }
+}
+
+// ===== EFECTOS SONOROS TÁCTICOS SINTETIZADOS =====
+function sonarTactico(tipo) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (tipo === 'scan') {
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.18);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.18);
+        } else if (tipo === 'ok') {
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+            osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+            gain.gain.setValueAtTime(0.09, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.28);
+        } else if (tipo === 'denied') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(300, ctx.currentTime);
+            osc.frequency.setValueAtTime(200, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.26);
+        }
+    } catch (e) {
+        // Ignorar si el navegador bloquea audio sin interacción de usuario
+    }
+}
+
+// ===== CAPTURAR Y DISPARAR VALIDACIÓN FACIAL INMEDIATA =====
+function capturarYValidarFacial() {
+    const el = getCamElements();
+
+    if (!stream || !stream.active) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Sensor en Reposo',
+                text: 'Presione primero el botón "Iniciar" para encender la cámara del sensor biométrico.',
+                background: '#0a0e17',
+                color: '#ffffff',
+                confirmButtonColor: '#00ffc8'
+            });
+        }
+        return;
+    }
+
+    // Sonido de barrido militar
+    sonarTactico('scan');
+
+    // Tomar fotografía
+    const ok = capturarImagen();
+
+    if (!ok) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de Captura',
+                text: 'No se pudo obtener el fotograma del sensor. Verifique que la imagen esté visible en el visor e intente nuevamente.',
+                background: '#0a0e17',
+                color: '#ffffff',
+                confirmButtonColor: '#00ffc8'
+            });
+        }
+        return;
+    }
+
+    // Si capturó exitosamente, disparar postback hacia btnValidarFacial
+    const btnVal = el.btnValidar;
+    if (btnVal) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Escaneando Biometría Facial...',
+                text: 'Analizando fotograma y cotejando con el censo biométrico de personal...',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                background: '#0a0e17',
+                color: '#ffffff',
+                willOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        }
+
+        // Disparo tras breve retardo para asegurar que la miniatura se haya pintado en pantalla
+        setTimeout(function () {
+            btnVal.click();
+        }, 120);
+    } else {
+        console.error('❌ Botón btnValidarFacial no encontrado en el DOM');
+        if (typeof Swal !== 'undefined') {
+            Swal.close();
+        }
+    }
+}
+
+// ===== MANEJADOR TRAS COMPLETARSE UN ASYNC POSTBACK (UpdatePanel) =====
+function onPostbackCompleto(sender, args) {
+    console.log('🔄 UpdatePanel ciclo completado');
+
+    // 1. Cerrar diálogo de carga de escaneo
+    if (typeof Swal !== 'undefined' && Swal.isVisible()) {
+        const title = Swal.getTitle();
+        if (title && title.textContent.includes('Escaneando')) {
+            Swal.close();
+        }
+    }
+
+    // 2. Re-asociar el stream activo a la nueva etiqueta <video> del DOM
+    if (stream && stream.active) {
+        const el = getCamElements();
+        if (el.video) {
+            el.video.srcObject = stream;
+            el.video.muted = true;
+            el.video.setAttribute('muted', '');
+            el.video.setAttribute('playsinline', '');
+            el.video.style.display = 'block';
+            el.video.play().catch(function (e) {
+                console.log('Replay stream postback:', e);
+            });
+        }
+        if (el.cameraPlaceholder) {
+            el.cameraPlaceholder.style.display = 'none';
+        }
+        if (el.estadoCamara) {
+            el.estadoCamara.textContent = '✅ Sensor biométrico activo';
+            el.estadoCamara.style.color = '#00ffc8';
+        }
+    }
+
+    // 3. Restaurar la snapshot reciente en la miniatura
+    restaurarSnapshotVisual();
+}
+
+// ===== ACTUALIZAR RELOJ EN TIEMPO REAL =====
+function actualizarFechaHora() {
+    const ahora = new Date();
+    const opciones = {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    };
+    const fechaHora = ahora.toLocaleDateString('es-CO', opciones);
+    const lblFecha = document.querySelector('.header-badge');
+    if (lblFecha && !lblFecha.textContent.includes('ID:')) {
+        lblFecha.innerHTML = `<i class="bi bi-clock me-1"></i> ${fechaHora}`;
+    }
+}
+
+// ===== REGISTRAR EVENTOS GLOBALES =====
+function inicializarEventosGlobales() {
+    // Restaurar miniatura previa si existe en sessionStorage
+    restaurarSnapshotVisual();
+
+    // Reloj
+    actualizarFechaHora();
+    setInterval(actualizarFechaHora, 1000);
+
+    // Enter en input de documento
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            const input = document.getElementById('txtDocumento');
+            if (input && document.activeElement === input) {
+                const btn = document.getElementById('btnBuscarDocumento');
+                if (btn) {
+                    e.preventDefault();
+                    btn.click();
+                }
+            }
+        }
+    });
+
+    // Registrar en PageRequestManager si ya está listo
+    if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+        const prm = Sys.WebForms.PageRequestManager.getInstance();
+        if (prm && !prm._controlAccesoRegistrado) {
+            prm._controlAccesoRegistrado = true;
+            prm.add_endRequest(function (sender, args) {
+                onPostbackCompleto(sender, args);
+            });
+            console.log('✅ PageRequestManager listener registrado');
+        }
+    }
+}
+
+// Inicialización en DOMContentLoaded
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarEventosGlobales);
+} else {
+    inicializarEventosGlobales();
+}
+
+// Inicialización adicional en window load
+window.addEventListener('load', function () {
+    restaurarSnapshotVisual();
+
+    if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+        const prm = Sys.WebForms.PageRequestManager.getInstance();
+        if (prm && !prm._controlAccesoRegistrado) {
+            prm._controlAccesoRegistrado = true;
+            prm.add_endRequest(function (sender, args) {
+                onPostbackCompleto(sender, args);
+            });
+            console.log('✅ PageRequestManager listener registrado en window.load');
+        }
+    }
+});
+
+console.log('🎯 Módulo ControlAcceso.js cargado correctamente.');

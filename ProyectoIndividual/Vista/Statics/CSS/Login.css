@@ -1,0 +1,441 @@
+﻿/* ===== ESTILOS GENERALES ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0a0e17 0%, #1a1a2e 50%, #16213e 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.hero-container {
+    width: 100%;
+    max-width: 1400px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+    min-height: 85vh;
+}
+
+/* ===== SECCIÓN HERO (IZQUIERDA) ===== */
+.hero-section {
+    flex: 1.2;
+    background: linear-gradient(135deg, #0d1b2a 0%, #1b3a4b 50%, #0d1b2a 100%);
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+    /* Efecto de cuadrícula tecnológica */
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: linear-gradient(rgba(0, 255, 200, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 200, 0.03) 1px, transparent 1px);
+        background-size: 30px 30px;
+        pointer-events: none;
+    }
+
+/* Partículas decorativas */
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(0, 255, 200, 0.6);
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(0, 255, 200, 0.3);
+    animation: float-particle 15s infinite linear;
+}
+
+    .particle:nth-child(1) {
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .particle:nth-child(2) {
+        top: 30%;
+        right: 15%;
+        animation-delay: 2s;
+        width: 6px;
+        height: 6px;
+    }
+
+    .particle:nth-child(3) {
+        bottom: 20%;
+        left: 20%;
+        animation-delay: 4s;
+    }
+
+    .particle:nth-child(4) {
+        top: 60%;
+        right: 10%;
+        animation-delay: 1s;
+        width: 3px;
+        height: 3px;
+    }
+
+    .particle:nth-child(5) {
+        bottom: 10%;
+        right: 30%;
+        animation-delay: 3s;
+        width: 5px;
+        height: 5px;
+    }
+
+@keyframes float-particle {
+    0% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0.3;
+    }
+
+    25% {
+        transform: translateY(-30px) translateX(20px) scale(1.5);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: translateY(10px) translateX(-10px) scale(1);
+        opacity: 0.5;
+    }
+
+    75% {
+        transform: translateY(-20px) translateX(30px) scale(1.3);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0.3;
+    }
+}
+
+/* ===== IMAGEN HEROE ===== */
+.hero-image {
+    width: 100%;
+    max-width: 350px;
+    height: auto;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 10px 40px rgba(0, 255, 200, 0.2));
+    animation: float-drone 6s ease-in-out infinite;
+}
+
+@keyframes float-drone {
+    0%, 100% {
+        transform: translateY(0px) rotate(-2deg);
+    }
+
+    50% {
+        transform: translateY(-20px) rotate(2deg);
+    }
+}
+
+.hero-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 20px;
+}
+
+/* ===== TEXTO HERO ===== */
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 0 30px rgba(0, 255, 200, 0.3);
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 15px;
+}
+
+    .hero-title span {
+        color: #00ffc8;
+        text-shadow: 0 0 40px rgba(0, 255, 200, 0.5);
+    }
+
+.hero-subtitle {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.6);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+    font-weight: 300;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: rgba(0, 255, 200, 0.15);
+    border: 1px solid rgba(0, 255, 200, 0.3);
+    padding: 8px 25px;
+    border-radius: 50px;
+    color: #00ffc8;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(5px);
+}
+
+/* ===== SECCIÓN LOGIN (DERECHA) ===== */
+.login-section {
+    flex: 1;
+    background: rgba(10, 14, 23, 0.85);
+    backdrop-filter: blur(20px);
+    padding: 60px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+    .login-section .logo-area {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+        .login-section .logo-area img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 200, 0.2));
+        }
+
+    .login-section .title {
+        color: #ffffff;
+        font-size: 1.8rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+    }
+
+        .login-section .title span {
+            color: #00ffc8;
+        }
+
+    .login-section .subtitle {
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+        font-size: 0.85rem;
+        font-weight: 300;
+        margin-bottom: 30px;
+        letter-spacing: 2px;
+    }
+
+.form-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.input-group {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+    .input-group:focus-within {
+        border-color: #00ffc8;
+        box-shadow: 0 0 25px rgba(0, 255, 200, 0.1);
+    }
+
+.input-group-text {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.4);
+    padding: 12px 15px;
+}
+
+.input-group .form-control {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    padding: 12px 15px;
+    font-size: 0.95rem;
+}
+
+    .input-group .form-control:focus {
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .input-group .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.25);
+    }
+
+.btn-eye {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.4);
+    padding: 12px 15px;
+    transition: color 0.3s ease;
+}
+
+    .btn-eye:hover {
+        color: #00ffc8;
+    }
+
+.btn-login {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    border: none;
+    padding: 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #0a0e17;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 25px rgba(0, 255, 200, 0.3);
+}
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 35px rgba(0, 255, 200, 0.4);
+        background: linear-gradient(135deg, #00ffd5, #00b894);
+    }
+
+    .btn-login:active {
+        transform: scale(0.98);
+    }
+
+.error-label {
+    color: #ff6b6b;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.footer-text {
+    margin-top: 30px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+}
+
+    .footer-text i {
+        color: #00ffc8;
+        margin-right: 8px;
+    }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .hero-container {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .hero-section {
+        padding: 40px 30px;
+        min-height: 300px;
+    }
+
+    .hero-title {
+        font-size: 1.8rem;
+    }
+
+    .hero-image {
+        max-width: 200px;
+    }
+
+    .login-section {
+        padding: 40px 30px;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+        .login-section .title {
+            font-size: 1.5rem;
+        }
+}
+
+@media (max-width: 576px) {
+    .hero-section {
+        padding: 30px 20px;
+    }
+
+    .hero-title {
+        font-size: 1.4rem;
+    }
+
+    .login-section {
+        padding: 30px 20px;
+    }
+
+        .login-section .title {
+            font-size: 1.2rem;
+        }
+
+    /* Estilos para SweetAlert personalizados */
+    .swal2-popup {
+        border: 1px solid rgba(0, 255, 200, 0.2) !important;
+        backdrop-filter: blur(20px) !important;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8) !important;
+    }
+
+    .swal2-title {
+        font-family: 'Poppins', sans-serif !important;
+        font-weight: 700 !important;
+    }
+
+    .swal2-content {
+        font-family: 'Poppins', sans-serif !important;
+    }
+
+    .swal2-confirm {
+        font-family: 'Poppins', sans-serif !important;
+        font-weight: 600 !important;
+        padding: 12px 30px !important;
+        border-radius: 50px !important;
+    }
+
+    .swal2-timer-progress-bar {
+        background: linear-gradient(90deg, #00ffc8, #d4af37) !important;
+    }
+
+    .swal2-icon.swal2-success {
+        border-color: #00ffc8 !important;
+    }
+
+        .swal2-icon.swal2-success .swal2-success-ring {
+            border-color: rgba(0, 255, 200, 0.3) !important;
+        }
+
+        .swal2-icon.swal2-success .swal2-success-fix {
+            background-color: transparent !important;
+        }
+}

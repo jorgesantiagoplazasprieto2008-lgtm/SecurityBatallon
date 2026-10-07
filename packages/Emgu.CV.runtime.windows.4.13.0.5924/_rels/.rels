@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Type="http://schemas.microsoft.com/packaging/2010/07/manifest" Target="/Emgu.CV.runtime.windows.nuspec" Id="R895569925927AD1B" />
+  <Relationship Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="/package/services/metadata/core-properties/2c8a5b28708d4492beb05c02c723313c.psmdcp" Id="RF8FC8C058701662C" />
+</Relationships>

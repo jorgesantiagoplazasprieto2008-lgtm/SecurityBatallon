@@ -1,0 +1,413 @@
+﻿/* ===== ESTILOS ADICIONALES ===== */
+.listado-container {
+    padding: 20px 0;
+    animation: fadeInUp 0.6s ease;
+}
+
+.access-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+}
+
+    .access-card:hover {
+        border-color: rgba(0, 255, 200, 0.1);
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+    }
+
+.access-header {
+    background: rgba(0, 255, 200, 0.05);
+    padding: 20px 30px;
+    border-bottom: 2px solid rgba(0, 255, 200, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .access-header h4 {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+        letter-spacing: 2px;
+    }
+
+        .access-header h4 i {
+            color: #00ffc8;
+            margin-right: 12px;
+        }
+
+    .access-header small {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.85rem;
+    }
+
+    .access-header .header-badge {
+        background: rgba(0, 255, 200, 0.1);
+        color: #00ffc8;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+.btn-military {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    border: none;
+    color: #0a0e17;
+    font-weight: 700;
+    padding: 12px 25px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+}
+
+    .btn-military:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 35px rgba(0, 255, 200, 0.3);
+        color: #0a0e17;
+    }
+
+    .btn-military i {
+        margin-right: 8px;
+    }
+
+.btn-military-outline {
+    background: transparent;
+    border: 2px solid rgba(0, 255, 200, 0.3);
+    color: #00ffc8;
+    font-weight: 600;
+    padding: 10px 25px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+}
+
+    .btn-military-outline:hover {
+        background: rgba(0, 255, 200, 0.1);
+        border-color: #00ffc8;
+        color: #00ffc8;
+        transform: translateY(-2px);
+    }
+
+    .btn-military-outline i {
+        margin-right: 8px;
+    }
+
+.filtros-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.form-control-military {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 2px solid rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    padding: 12px 18px !important;
+    font-size: 0.95rem !important;
+    transition: all 0.3s ease !important;
+}
+
+    .form-control-military:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: #00ffc8 !important;
+        box-shadow: 0 0 30px rgba(0, 255, 200, 0.05) !important;
+        color: #ffffff !important;
+    }
+
+    .form-control-military::placeholder {
+        color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+/* ===== TARJETAS DE VEHÍCULOS ===== */
+.vehicle-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 18px;
+    padding: 20px;
+    height: 100%;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    backdrop-filter: blur(15px);
+    position: relative;
+    overflow: hidden;
+}
+
+    .vehicle-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(0, 255, 200, 0.2);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .vehicle-card.card-activo {
+        border-left: 4px solid #00ffc8;
+    }
+
+    .vehicle-card.card-inactivo {
+        border-left: 4px solid #ff6b6b;
+        opacity: 0.7;
+    }
+
+    .vehicle-card .vehicle-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(0, 255, 200, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #00ffc8;
+        flex-shrink: 0;
+    }
+
+        .vehicle-card .vehicle-icon.inactivo {
+            background: rgba(255, 107, 107, 0.05);
+            color: #ff6b6b;
+        }
+
+    .vehicle-card .vehicle-info {
+        flex: 1;
+    }
+
+        .vehicle-card .vehicle-info h5 {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .vehicle-card .vehicle-info .subtitle {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+        }
+
+    .vehicle-card .status-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 50px;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-left: 10px;
+    }
+
+        .vehicle-card .status-badge.activo {
+            background: rgba(0, 255, 200, 0.15);
+            color: #00ffc8;
+            border: 1px solid rgba(0, 255, 200, 0.1);
+        }
+
+        .vehicle-card .status-badge.inactivo {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.1);
+        }
+
+    .vehicle-card .info-detalles {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+        .vehicle-card .info-detalles p {
+            margin: 5px 0;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+
+            .vehicle-card .info-detalles p strong {
+                color: rgba(255, 255, 255, 0.4);
+                font-weight: 600;
+                min-width: 100px;
+                display: inline-block;
+            }
+
+            .vehicle-card .info-detalles p .badge-conductor {
+                background: rgba(212, 175, 55, 0.15);
+                color: #d4af37;
+                padding: 2px 10px;
+                border-radius: 50px;
+                font-size: 0.75rem;
+                border: 1px solid rgba(212, 175, 55, 0.1);
+            }
+
+            .vehicle-card .info-detalles p .badge-sin-conductor {
+                background: rgba(255, 255, 255, 0.05);
+                color: rgba(255, 255, 255, 0.3);
+                padding: 2px 10px;
+                border-radius: 50px;
+                font-size: 0.75rem;
+            }
+
+    .vehicle-card .acciones {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+        .vehicle-card .acciones .btn-accion {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+            .vehicle-card .acciones .btn-accion:hover {
+                transform: scale(1.1);
+            }
+
+        .vehicle-card .acciones .btn-editar {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+            .vehicle-card .acciones .btn-editar:hover {
+                background: rgba(212, 175, 55, 0.3);
+            }
+
+        .vehicle-card .acciones .btn-desactivar {
+            background: rgba(255, 107, 107, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.2);
+        }
+
+            .vehicle-card .acciones .btn-desactivar:hover {
+                background: rgba(255, 107, 107, 0.3);
+            }
+
+        .vehicle-card .acciones .btn-activar {
+            background: rgba(0, 255, 200, 0.15);
+            color: #00ffc8;
+            border: 1px solid rgba(0, 255, 200, 0.2);
+        }
+
+            .vehicle-card .acciones .btn-activar:hover {
+                background: rgba(0, 255, 200, 0.3);
+            }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+    .empty-state i {
+        font-size: 4rem;
+        display: block;
+        margin-bottom: 20px;
+        color: rgba(255, 255, 255, 0.05);
+    }
+
+    .empty-state h5 {
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 10px;
+    }
+
+/* ===== PAGINACIÓN ===== */
+.pagination-container {
+    margin-top: 25px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .access-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px 20px;
+    }
+
+        .access-header h4 {
+            font-size: 1.1rem;
+        }
+}
+
+@media (max-width: 768px) {
+    .listado-container {
+        padding: 10px 0;
+    }
+
+    .access-header {
+        padding: 12px 15px;
+    }
+
+        .access-header h4 {
+            font-size: 0.95rem;
+        }
+
+    .vehicle-card {
+        padding: 15px;
+    }
+
+        .vehicle-card .vehicle-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+        }
+
+        .vehicle-card .info-detalles p strong {
+            min-width: 80px;
+        }
+}
+
+@media (max-width: 576px) {
+    .access-header h4 {
+        font-size: 0.85rem;
+    }
+
+    .vehicle-card .vehicle-info h5 {
+        font-size: 0.95rem;
+    }
+
+    .vehicle-card .info-detalles p {
+        font-size: 0.75rem;
+    }
+
+        .vehicle-card .info-detalles p strong {
+            min-width: 60px;
+        }
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeInUp 0.6s ease forwards;
+}

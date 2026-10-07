@@ -1,0 +1,235 @@
+﻿/* ============================================
+   TARJETA PRINCIPAL (ACCESS CARD)
+   ============================================ */
+.access-card {
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    overflow: hidden;
+}
+
+/* ============================================
+   HEADER DE LA TARJETA
+   ============================================ */
+.access-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .access-header h4 {
+        color: #d4af37;
+        margin: 0;
+        font-weight: 700;
+    }
+
+/* ============================================
+   PANELES DE BÚSQUEDA / ESTADÍSTICAS
+   ============================================ */
+.search-panel,
+.stats-bar {
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* ============================================
+   FORMULARIOS Y CONTROLES
+   ============================================ */
+.form-control {
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .12);
+    color: white;
+}
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, .12);
+        color: white;
+        border-color: #d4af37;
+        box-shadow: 0 0 10px rgba(212, 175, 55, .25);
+    }
+
+    .form-control::placeholder {
+        color: #bdbdbd;
+    }
+
+/* ============================================
+   BOTONES PRINCIPALES
+   ============================================ */
+.btn-military {
+    background: linear-gradient(90deg, #d4af37, #f7d774);
+    border: none;
+    color: black;
+    font-weight: 700;
+}
+
+    .btn-military:hover {
+        color: black;
+    }
+
+.btn-dark-custom {
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .12);
+    color: white;
+}
+
+    .btn-dark-custom:hover {
+        background: rgba(255, 255, 255, .15);
+        color: white;
+    }
+
+/* ============================================
+   ACCIONES SOBRE FILAS / REGISTROS
+   ============================================ */
+.btn-action-edit,
+.btn-edit {
+    background: #d4af37;
+    border: none;
+    color: black;
+}
+
+.btn-action-disable,
+.btn-disable {
+    background: #dc3545;
+    border: none;
+    color: white;
+}
+
+.btn-action-enable,
+.btn-enable {
+    background: #198754;
+    border: none;
+    color: white;
+}
+
+/* ============================================
+   TABLAS MILITARES
+   ============================================ */
+.table-military {
+    color: white;
+    margin-bottom: 0;
+}
+
+    .table-military thead {
+        background: rgba(212, 175, 55, .15);
+    }
+
+        .table-military thead th {
+            color: #d4af37;
+            border-color: rgba(255, 255, 255, .08);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+    .table-military td {
+        vertical-align: middle;
+        border-color: rgba(255, 255, 255, .08);
+    }
+
+    .table-military tbody tr {
+        transition: .3s;
+    }
+
+        .table-military tbody tr:hover {
+            background: rgba(255, 255, 255, .04);
+        }
+
+/* ============================================
+   FILAS INACTIVAS
+   ============================================ */
+.fila-inactiva td {
+    background: rgba(107, 114, 128, .25) !important;
+    color: #9ca3af !important;
+}
+
+.fila-inactiva:hover td {
+    background: rgba(107, 114, 128, .35) !important;
+}
+
+/* ============================================
+   BADGES DE ESTADO
+   ============================================ */
+.badge-activo {
+    background: #198754;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-inactivo {
+    background: #6b7280;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ============================================
+   IMÁGENES Y FOTOS
+   ============================================ */
+.photo-grid {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid rgba(212, 175, 55, .25);
+}
+
+.photo-disabled {
+    filter: grayscale(100%);
+    opacity: .6;
+}
+
+/* ============================================
+   TARJETAS DE PERSONAL
+   ============================================ */
+.personal-card {
+    border-radius: 20px;
+    transition: all .3s ease;
+    height: 100%;
+}
+
+    .personal-card:hover {
+        transform: translateY(-4px);
+    }
+
+.personal-photo {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(212, 175, 55, .3);
+}
+
+.personal-info {
+    font-size: .92rem;
+}
+
+    .personal-info p {
+        margin-bottom: 6px;
+    }
+
+/* ============================================
+   INSIGNIAS DE VEHÍCULOS
+   ============================================ */
+.vehicle-badge {
+    width: 55px;
+    height: 55px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(212, 175, 55, .12);
+    color: #d4af37;
+    font-size: 24px;
+    margin: auto;
+    border: 1px solid rgba(212, 175, 55, .25);
+}

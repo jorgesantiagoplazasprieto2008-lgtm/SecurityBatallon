@@ -1,0 +1,466 @@
+/* ===== ESTILOS ADICIONALES PARA REGISTRO PERSONAL ===== */
+
+/* Contenedor principal */
+.registro-container {
+    padding: 20px 0;
+    animation: fadeInUp 0.6s ease;
+}
+
+/* Tarjeta de acceso */
+.access-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+}
+
+    .access-card:hover {
+        border-color: rgba(0, 255, 200, 0.1);
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+    }
+
+/* Encabezado */
+.access-header {
+    background: rgba(0, 255, 200, 0.05);
+    padding: 20px 30px;
+    border-bottom: 2px solid rgba(0, 255, 200, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .access-header h4 {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+        letter-spacing: 2px;
+    }
+
+        .access-header h4 i {
+            color: #00ffc8;
+            margin-right: 12px;
+        }
+
+    .access-header .header-badge {
+        background: rgba(0, 255, 200, 0.1);
+        color: #00ffc8;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+    .access-header small {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.85rem;
+    }
+
+/* Contenedor de foto */
+.photo-container {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 15px;
+    padding: 20px;
+    border: 2px dashed rgba(255, 255, 255, 0.05);
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+    .photo-container:hover {
+        border-color: rgba(0, 255, 200, 0.2);
+    }
+
+.photo-title {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.photo-container img {
+    max-height: 200px;
+    width: auto;
+    border-radius: 12px;
+    border: 3px solid rgba(0, 255, 200, 0.1);
+    padding: 5px;
+    background: rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+    .photo-container img:hover {
+        border-color: #00ffc8;
+        box-shadow: 0 0 30px rgba(0, 255, 200, 0.1);
+    }
+
+/* Formularios */
+.form-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+    .form-label i {
+        color: #00ffc8;
+        margin-right: 6px;
+    }
+
+.form-control, .form-select {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 2px solid rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    padding: 12px 18px !important;
+    font-size: 0.95rem !important;
+    transition: all 0.3s ease !important;
+}
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: #00ffc8 !important;
+        box-shadow: 0 0 30px rgba(0, 255, 200, 0.05) !important;
+        color: #ffffff !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .form-select option {
+        background-color: #1a1a2e !important;
+        color: #ffffff !important;
+    }
+
+/* Botón militar */
+.btn-military {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    border: none;
+    color: #0a0e17;
+    font-weight: 700;
+    padding: 14px 35px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.9rem;
+    box-shadow: 0 5px 25px rgba(0, 255, 200, 0.2);
+}
+
+    .btn-military:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 35px rgba(0, 255, 200, 0.4);
+        color: #0a0e17;
+    }
+
+    .btn-military i {
+        margin-right: 10px;
+    }
+
+.btn-military-outline {
+    background: transparent;
+    border: 2px solid rgba(212, 175, 55, 0.3);
+    color: #d4af37;
+    font-weight: 600;
+    padding: 10px 25px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+}
+
+    .btn-military-outline:hover {
+        background: rgba(212, 175, 55, 0.1);
+        border-color: #d4af37;
+        color: #d4af37;
+        transform: translateY(-2px);
+    }
+
+    .btn-military-outline i {
+        margin-right: 8px;
+    }
+
+/* Alertas */
+.custom-alert {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+    .custom-alert h6 {
+        color: #d4af37;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .custom-alert code {
+        color: #00ffc8;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 8px 15px;
+        border-radius: 8px;
+        display: inline-block;
+        font-size: 0.85rem;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+.alert-military-success {
+    background: rgba(0, 255, 200, 0.05);
+    border: 1px solid rgba(0, 255, 200, 0.1);
+    color: #00ffc8;
+    border-radius: 15px;
+    padding: 15px 20px;
+}
+
+.alert-military-danger {
+    background: rgba(255, 107, 107, 0.05);
+    border: 1px solid rgba(255, 107, 107, 0.1);
+    color: #ff6b6b;
+    border-radius: 15px;
+    padding: 15px 20px;
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    .access-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px 20px;
+    }
+
+        .access-header h4 {
+            font-size: 1.1rem;
+        }
+
+    .photo-container {
+        min-height: 200px;
+        margin-bottom: 20px;
+    }
+
+        .photo-container img {
+            max-height: 150px;
+        }
+}
+
+@media (max-width: 768px) {
+    .registro-container {
+        padding: 10px 0;
+    }
+
+    .access-header {
+        padding: 12px 15px;
+    }
+
+        .access-header h4 {
+            font-size: 0.95rem;
+        }
+
+    .card-body {
+        padding: 15px !important;
+    }
+
+    .form-control, .form-select {
+        font-size: 0.85rem !important;
+        padding: 10px 15px !important;
+    }
+
+    .btn-military {
+        width: 100%;
+        justify-content: center;
+        padding: 12px;
+        font-size: 0.85rem;
+    }
+
+    .btn-military-outline {
+        width: 100%;
+        justify-content: center;
+        padding: 10px;
+        font-size: 0.75rem;
+    }
+
+    .custom-alert code {
+        font-size: 0.7rem;
+        padding: 5px 10px;
+        word-break: break-all;
+    }
+}
+
+@media (max-width: 576px) {
+    .access-header h4 {
+        font-size: 0.85rem;
+    }
+
+    .access-header small {
+        font-size: 0.7rem;
+    }
+
+    .photo-container {
+        min-height: 150px;
+        padding: 15px;
+    }
+
+        .photo-container img {
+            max-height: 120px;
+        }
+
+    .form-label {
+        font-size: 0.7rem;
+    }
+
+    .custom-alert {
+        padding: 15px;
+    }
+
+        .custom-alert code {
+            font-size: 0.6rem;
+            padding: 4px 8px;
+        }
+}
+
+/* Estilo para FileUpload */
+.file-upload-wrapper {
+    position: relative;
+}
+
+    .file-upload-wrapper .form-control {
+        padding: 10px 15px !important;
+        cursor: pointer;
+    }
+
+        .file-upload-wrapper .form-control::-webkit-file-upload-button {
+            background: rgba(0, 255, 200, 0.1);
+            border: none;
+            color: #00ffc8;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+            .file-upload-wrapper .form-control::-webkit-file-upload-button:hover {
+                background: rgba(0, 255, 200, 0.2);
+            }
+
+/* Badge de estado */
+.status-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 50px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+    .status-badge.active {
+        background: rgba(0, 255, 200, 0.1);
+        color: #00ffc8;
+        border: 1px solid rgba(0, 255, 200, 0.1);
+    }
+
+    .status-badge.inactive {
+        background: rgba(255, 107, 107, 0.1);
+        color: #ff6b6b;
+        border: 1px solid rgba(255, 107, 107, 0.1);
+    }
+
+/* ===== ESTILOS CÁMARA WEB Y RETÍCULA FACIAL ===== */
+.camera-stream-wrapper {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+}
+
+.camera-reticle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 140px;
+    height: 170px;
+    pointer-events: none;
+    animation: pulseReticle 2s infinite ease-in-out;
+}
+
+@keyframes pulseReticle {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; filter: drop-shadow(0 0 6px rgba(0, 255, 200, 0.8)); }
+}
+
+.camera-reticle .reticle-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: #00ffc8;
+    border-style: solid;
+}
+
+.camera-reticle .top-left {
+    top: 0;
+    left: 0;
+    border-width: 3px 0 0 3px;
+}
+
+.camera-reticle .top-right {
+    top: 0;
+    right: 0;
+    border-width: 3px 3px 0 0;
+}
+
+.camera-reticle .bottom-left {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 3px 3px;
+}
+
+.camera-reticle .bottom-right {
+    bottom: 0;
+    right: 0;
+    border-width: 0 3px 3px 0;
+}
+
+.camera-reticle .reticle-text {
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #00ffc8;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(0, 255, 200, 0.6);
+    white-space: nowrap;
+}
+
