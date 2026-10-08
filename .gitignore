@@ -1,0 +1,36 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Archivos de compilación
+bin/
+obj/
+
+# Arquitecturas
+x64/
+x86/
+
+# Dependencias NuGet locales
+packages/
+
+# Runtime nativo
+runtimes/
+
+# Archivos comprimidos
+*.zip
+
+# Archivos binarios
+*.dll
+*.exe
+
+# Visual Studio Code
+.vscode/
+
+# IntelliJ / JetBrains
+.idea/
+*.iml
+
+# Archivos temporales
+*.tmp
+*.log
