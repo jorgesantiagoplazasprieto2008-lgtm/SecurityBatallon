@@ -33,6 +33,24 @@ namespace ProyectoIndividual
         protected global::System.Web.UI.WebControls.HiddenField hfFotoCapturadaBase64;
 
         /// <summary>
+        /// hfFotoAnguloIzqBase64 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfFotoAnguloIzqBase64;
+
+        /// <summary>
+        /// hfFotoAnguloDerBase64 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfFotoAnguloDerBase64;
+
+        /// <summary>
         /// fuFoto control.
         /// </summary>
         /// <remarks>

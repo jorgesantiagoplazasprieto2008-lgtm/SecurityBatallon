@@ -178,6 +178,8 @@
                                                         </div>
 
                                                         <asp:HiddenField ID="hfImagenBase64" runat="server" ClientIDMode="Static" />
+                                                        <asp:HiddenField ID="hfImagenBase64Segunda" runat="server" ClientIDMode="Static" />
+                                                        <asp:HiddenField ID="hfPruebaVidaScore" runat="server" ClientIDMode="Static" />
                                                         
                                                         <asp:Button ID="btnValidarFacial" runat="server" ClientIDMode="Static"
                                                             Text="Validar Rostro" OnClick="btnValidarFacial_Click"
@@ -255,6 +257,30 @@
                                                         <asp:Literal ID="litTextoClasificacion" runat="server">PERSONAL INTERNO MILITAR</asp:Literal>
                                                     </span>
                                                 </div>
+
+                                                <!-- ALERTA FORENSE / DEFCON TÁCTICA -->
+                                                <asp:Panel ID="pnlAlertaForense" runat="server" ClientIDMode="Static" Visible="false"
+                                                    CssClass="alert-military alert-military-danger mb-3" style="border: 1.5px solid #ff4d4d; background: rgba(255, 77, 77, 0.08);">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <div style="font-size: 1.8rem; color: #ff4d4d;">
+                                                            <i class="bi bi-shield-slash-fill"></i>
+                                                        </div>
+                                                        <div class="flex-grow-1">
+                                                            <strong class="d-block text-danger font-monospace" style="letter-spacing: 1px; font-size: 0.9rem;">
+                                                                <asp:Label ID="lblTituloAlertaForense" runat="server" Text="ALERTA DE SEGURIDAD BIOMÉTRICA" />
+                                                            </strong>
+                                                            <small class="text-light opacity-90 d-block mt-1">
+                                                                <asp:Label ID="lblDetalleAlertaForense" runat="server" />
+                                                            </small>
+                                                            <div class="mt-2 d-flex gap-2 align-items-center">
+                                                                <span class="badge" style="background: rgba(255, 77, 77, 0.25); color: #ff6b6b; border: 1px solid rgba(255, 77, 77, 0.4); font-size: 0.7rem;">CADENA DE CUSTODIA</span>
+                                                                <span class="small font-monospace" style="color: #ffd700;">
+                                                                    <asp:Label ID="lblIdEvidenciaForense" runat="server" />
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </asp:Panel>
 
                                                 <asp:Panel ID="pnlEstado" runat="server" ClientIDMode="Static">
                                                     <asp:Label ID="lblEstado" runat="server" CssClass="status-display waiting text-center d-block">

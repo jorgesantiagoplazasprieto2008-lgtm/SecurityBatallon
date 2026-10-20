@@ -582,6 +582,11 @@
                     OnClick="btnTabVehiculos_Click">
                     <i class="fa-solid fa-truck"></i> Vehículos
                 </asp:LinkButton>
+                <asp:LinkButton ID="btnTabBiometria" runat="server" 
+                    CssClass="btn btn-military-tab"
+                    OnClick="btnTabBiometria_Click">
+                    <i class="fa-solid fa-fingerprint"></i> Biometría Facial & Anti-Spoofing
+                </asp:LinkButton>
             </div>
         </div>
 
@@ -1006,6 +1011,242 @@
             </div>
         </div>
 
+        <!-- ============================================================ -->
+        <!-- TAB 4: AUDITORÍA FORENSE BIOMÉTRICA (LBPH & ANTI-SPOOFING)  -->
+        <!-- ============================================================ -->
+        <div id="tabBiometria" class="tab-content">
+
+            <!-- FILTROS BIOMETRÍA -->
+            <div class="access-card fade-in" style="animation-delay: 0.1s;">
+                <div class="filtros-panel">
+                    <div class="row align-items-end g-3">
+                        <div class="col-md-3">
+                            <label class="form-label-military">
+                                <i class="fa-regular fa-calendar-plus"></i> Fecha Inicio
+                            </label>
+                            <asp:TextBox ID="txtFechaInicioBio" runat="server"
+                                CssClass="form-control-military"
+                                TextMode="Date" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label-military">
+                                <i class="fa-regular fa-calendar-minus"></i> Fecha Fin
+                            </label>
+                            <asp:TextBox ID="txtFechaFinBio" runat="server"
+                                CssClass="form-control-military"
+                                TextMode="Date" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label-military">
+                                <i class="fa-solid fa-shield-halved"></i> Resultado
+                            </label>
+                            <asp:DropDownList ID="ddlResultadoBio" runat="server"
+                                CssClass="form-select-military">
+                                <asp:ListItem Text="Todos" Value="TODOS" />
+                                <asp:ListItem Text="🚨 Suplantación (Spoofing)" Value="SPOOFING_RECHAZADO" />
+                                <asp:ListItem Text="✅ Exitosos (LBPH)" Value="EXITOSO" />
+                                <asp:ListItem Text="⚠️ No Coincide" Value="NO_COINCIDE" />
+                                <asp:ListItem Text="Filtro Calidad" Value="CALIDAD_INSUFICIENTE" />
+                            </asp:DropDownList>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label-military">
+                                <i class="fa-solid fa-id-card"></i> Cédula / Documento
+                            </label>
+                            <asp:TextBox ID="txtFiltroDocBio" runat="server"
+                                CssClass="form-control-military"
+                                placeholder="Ej: 1029644..." />
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="d-flex gap-2">
+                                <asp:Button ID="btnFiltrarBio" runat="server"
+                                    CssClass="btn btn-military-primary w-100"
+                                    Text="Filtrar"
+                                    OnClick="btnFiltrarBio_Click" />
+                                <asp:Button ID="btnLimpiarBio" runat="server"
+                                    CssClass="btn btn-military-outline"
+                                    Text="Limpiar"
+                                    OnClick="btnLimpiarBio_Click" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONSOLA DE SALUD Y RENDIMIENTO DEL MOTOR LBPH -->
+            <div class="access-card mb-4 fade-in" style="border: 1px solid rgba(0, 255, 200, 0.2); background: rgba(0, 20, 20, 0.45);">
+                <div class="p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(0, 255, 200, 0.1); border: 1px solid rgba(0, 255, 200, 0.3); display: flex; align-items: center; justify-content: center; color: #00ffc8; font-size: 1.3rem;">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="fw-bold text-white" style="font-size: 0.85rem; letter-spacing: 0.5px;">ESTADO DEL MOTOR BIOMÉTRICO LBPH:</span>
+                                <asp:Label ID="lblMotorEstadoBadge" runat="server" CssClass="badge bg-success" Text="OPERACIONAL" />
+                                <span class="badge bg-dark border border-secondary text-info">
+                                    <i class="fa-solid fa-bolt me-1"></i> Caché en Memoria Activa
+                                </span>
+                            </div>
+                            <small class="text-secondary" style="font-size: 0.78rem;">
+                                Personal Enrolado: <strong><asp:Label ID="lblMotorPersonalCount" runat="server" Text="0" /></strong> |
+                                Muestras Biométricas: <strong><asp:Label ID="lblMotorMuestrasCount" runat="server" Text="0" /></strong> |
+                                Tamaño Modelo: <strong><asp:Label ID="lblMotorTamano" runat="server" Text="0 KB" /></strong> |
+                                Última Compilación: <strong><asp:Label ID="lblMotorFecha" runat="server" Text="---" /></strong>
+                            </small>
+                        </div>
+                    </div>
+                    <div>
+                        <asp:LinkButton ID="btnSincronizarMotor" runat="server"
+                            CssClass="btn btn-sm btn-military-outline"
+                            OnClick="btnSincronizarMotor_Click"
+                            ToolTip="Re-entrena el clasificador con todas las fotos almacenadas">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i> Sincronizar y Re-entrenar
+                        </asp:LinkButton>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ESTADÍSTICAS BIOMÉTRICAS FORENSES -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="stat-card fade-in" style="animation-delay: 0.15s;">
+                        <span class="stat-icon"><i class="fa-solid fa-camera"></i></span>
+                        <div class="stat-number">
+                            <asp:Label ID="lblBioTotal" runat="server" Text="0" />
+                        </div>
+                        <div class="stat-label">Total Escaneos Faciales</div>
+                        <div class="stat-trend up"><i class="fa-solid fa-eye"></i> Sensor Activo</div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+                        <span class="stat-icon" style="color: #00ffc8;"><i class="fa-solid fa-user-check"></i></span>
+                        <div class="stat-number" style="color: #00ffc8;">
+                            <asp:Label ID="lblBioExitosos" runat="server" Text="0" />
+                        </div>
+                        <div class="stat-label">Identidad Certificada</div>
+                        <div class="stat-trend up"><i class="fa-solid fa-check-double"></i> Motor LBPH</div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card fade-in" style="animation-delay: 0.25s;">
+                        <span class="stat-icon" style="color: #ff4d4d;"><i class="fa-solid fa-shield-slash"></i></span>
+                        <div class="stat-number" style="color: #ff4d4d;">
+                            <asp:Label ID="lblBioSpoofing" runat="server" Text="0" />
+                        </div>
+                        <div class="stat-label">Ataques Spoofing Bloqueados</div>
+                        <div class="stat-trend down" style="background: rgba(255, 77, 77, 0.2); color: #ff6b6b;"><i class="fa-solid fa-ban"></i> Anti-Foto/Pantalla</div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+                        <span class="stat-icon" style="color: #ffd700;"><i class="fa-solid fa-user-xmark"></i></span>
+                        <div class="stat-number" style="color: #ffd700;">
+                            <asp:Label ID="lblBioDenegados" runat="server" Text="0" />
+                        </div>
+                        <div class="stat-label">Rostros No Empadronados</div>
+                        <div class="stat-trend up" style="background: rgba(255, 215, 0, 0.15); color: #ffd700;"><i class="fa-solid fa-triangle-exclamation"></i> Acceso Denegado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA AUDITORÍA FORENSE BIOMÉTRICA -->
+            <div class="access-card fade-in">
+                <div class="access-header">
+                    <h5 style="margin:0;color:#ffffff;font-weight:600;font-size:1rem;">
+                        <i class="fa-solid fa-fingerprint" style="color:#00ffc8;margin-right:10px;"></i>
+                        Trazabilidad Forense Biométrica & Pruebas de Vida
+                    </h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <asp:LinkButton ID="btnExportarBioExcel" runat="server"
+                            CssClass="btn btn-sm btn-outline-success"
+                            OnClick="btnExportarBioExcel_Click"
+                            ToolTip="Descargar Informe Pericial Forense en Excel">
+                            <i class="fa-solid fa-file-excel me-1"></i> Exportar Informe Excel
+                        </asp:LinkButton>
+                        <span class="header-badge">
+                            <i class="fa-regular fa-file-lines"></i>
+                            <asp:Label ID="lblTotalBioRegistros" runat="server" Text="0 registros" />
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-container">
+                        <asp:GridView ID="gvAuditoriaBiometrica" runat="server"
+                            AutoGenerateColumns="false"
+                            CssClass="table table-military table-hover"
+                            GridLines="None"
+                            AllowPaging="true"
+                            PageSize="15"
+                            OnPageIndexChanging="gvAuditoriaBiometrica_PageIndexChanging">
+                            <Columns>
+                                <asp:BoundField DataField="Fecha" HeaderText="Fecha / Hora" DataFormatString="{0:dd/MM/yyyy HH:mm:ss}" />
+                                <asp:BoundField DataField="NombreOperador" HeaderText="Operador" />
+                                <asp:TemplateField HeaderText="Sujeto Evaluado">
+                                    <ItemTemplate>
+                                        <div>
+                                            <strong><%# Eval("DocumentoEvaluado") ?? "NO CENSADO" %></strong>
+                                            <small class="d-block text-secondary"><%# Eval("NombrePersonal") %></small>
+                                        </div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Resultado">
+                                    <ItemTemplate>
+                                        <%# FormatearBadgeResultado(Eval("ResultadoValidacion").ToString(), Convert.ToBoolean(Eval("PruebaDeVidaSuperada"))) %>
+                                    </ItemTemplate>
+                                    <ItemStyle HorizontalAlign="Center" />
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Prueba de Vida">
+                                    <ItemTemplate>
+                                        <span class="badge" style="background: <%# Convert.ToBoolean(Eval("PruebaDeVidaSuperada")) ? "rgba(0, 255, 200, 0.15)" : "rgba(255, 77, 77, 0.2)" %>; color: <%# Convert.ToBoolean(Eval("PruebaDeVidaSuperada")) ? "#00ffc8" : "#ff6b6b" %>; border: 1px solid rgba(255,255,255,0.1);">
+                                            <%# Convert.ToBoolean(Eval("PruebaDeVidaSuperada")) ? "SUPERADA (" + Convert.ToDouble(Eval("IndiceVida")).ToString("F1") + "%)" : "FALLIDA (0.0% estática)" %>
+                                        </span>
+                                    </ItemTemplate>
+                                    <ItemStyle HorizontalAlign="Center" />
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Score LBPH">
+                                    <ItemTemplate>
+                                        <%# Eval("DistanciaChi2") != null ? "Chi2: " + Convert.ToDouble(Eval("DistanciaChi2")).ToString("F1") + " (" + (Convert.ToDouble(Eval("ConfianzaBiometrica"))).ToString("P0") + ")" : "N/A" %>
+                                    </ItemTemplate>
+                                    <ItemStyle HorizontalAlign="Center" />
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Rostros">
+                                    <ItemTemplate>
+                                        <%# Convert.ToBoolean(Eval("AdvertenciaMultiplesRostros")) ? "<span class='badge bg-warning text-dark'>ALERTA: " + Eval("RostrosDetectados") + "</span>" : "<span class='text-secondary'>1</span>" %>
+                                    </ItemTemplate>
+                                    <ItemStyle HorizontalAlign="Center" />
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Evidencia Forense">
+                                    <ItemTemplate>
+                                        <%# Eval("RutaEvidenciaFoto") != null ? 
+                                            "<button type='button' class='btn btn-sm btn-military-outline' onclick=\"verEvidenciaForense('" + ResolveUrl("~/" + Eval("RutaEvidenciaFoto").ToString()) + "', '" + (Eval("DocumentoEvaluado") ?? "Sujeto") + "', '" + Eval("ResultadoValidacion") + "', '" + string.Format("{0:yyyy-MM-dd HH:mm:ss}", Eval("Fecha")) + "')\"><i class='fa-solid fa-eye me-1'></i> Inspeccionar</button>" 
+                                            : "<small class='text-muted'>Sin foto</small>" %>
+                                    </ItemTemplate>
+                                    <ItemStyle HorizontalAlign="Center" />
+                                </asp:TemplateField>
+                            </Columns>
+                            <EmptyDataTemplate>
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-fingerprint"></i>
+                                    <p>No hay eventos biométricos registrados para el período seleccionado.</p>
+                                </div>
+                            </EmptyDataTemplate>
+                            <PagerStyle CssClass="pagination-military" />
+                            <PagerSettings Mode="NumericFirstLast" FirstPageText="«" LastPageText="»" PageButtonCount="5" />
+                        </asp:GridView>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- ===== OPCIONES DE EXPORTACIÓN ===== -->
         <div class="access-card fade-in mt-4" style="animation-delay: 0.6s;">
             <div class="filtros-panel">
@@ -1128,6 +1369,35 @@
             console.log('📊 Inicializando gráficos...');
             setTimeout(initCharts, 500);
         });
+
+        // ===== VISOR DE EVIDENCIA FORENSE BIOMÉTRICA =====
+        function verEvidenciaForense(urlFoto, doc, resultado, fecha) {
+            if (typeof Swal === 'undefined') {
+                window.open(urlFoto, '_blank');
+                return;
+            }
+
+            var colorBorde = (resultado === 'EXITOSO') ? '#00ffc8' : '#ff4d4d';
+            var iconoHeader = (resultado === 'EXITOSO') ? '🛡️' : '🚨';
+
+            Swal.fire({
+                title: iconoHeader + ' Evidencia Forense Biométrica',
+                html: '<div style="text-align: center; margin-bottom: 15px;">' +
+                      '<img src="' + urlFoto + '" style="max-width: 100%; max-height: 380px; border-radius: 12px; border: 2.5px solid ' + colorBorde + '; box-shadow: 0 0 25px rgba(0,0,0,0.8);" />' +
+                      '</div>' +
+                      '<div style="font-family: monospace; font-size: 0.88rem; text-align: left; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">' +
+                      '<div style="margin-bottom: 4px;"><strong>Sujeto / Documento:</strong> <span style="color:#00ffc8;">' + doc + '</span></div>' +
+                      '<div style="margin-bottom: 4px;"><strong>Dictamen Forense:</strong> <span style="color:' + colorBorde + '; font-weight: bold;">' + resultado + '</span></div>' +
+                      '<div style="margin-bottom: 4px;"><strong>Fecha y Hora Exacta:</strong> ' + fecha + '</div>' +
+                      '<div class="text-warning mt-2" style="font-size: 0.78rem;"><i class="fa-solid fa-lock me-1"></i> Cadena de custodia digital certificada por Batallón de Drones</div>' +
+                      '</div>',
+                background: '#0a0e17',
+                color: '#ffffff',
+                confirmButtonColor: '#00ffc8',
+                confirmButtonText: 'Cerrar Visor Forense',
+                width: 580
+            });
+        }
     </script>
 
 </asp:Content>

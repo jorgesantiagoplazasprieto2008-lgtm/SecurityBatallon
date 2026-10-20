@@ -64,6 +64,8 @@ namespace ProyectoIndividual
             imgPreview.ImageUrl = "https://placehold.co/200x200/1a1a2e/00ffc8?text=Sin+Foto";
             ViewState["ImagenBase64"] = null;
             hfFotoCapturadaBase64.Value = "";
+            hfFotoAnguloIzqBase64.Value = "";
+            hfFotoAnguloDerBase64.Value = "";
         }
 
         private void RestaurarImagen()
@@ -78,6 +80,24 @@ namespace ProyectoIndividual
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("Error al restaurar imagen: " + ex.Message);
+            }
+        }
+
+        private byte[] ExtraerBytesBase64(string dataUrl)
+        {
+            if (string.IsNullOrWhiteSpace(dataUrl)) return null;
+            try
+            {
+                string data = dataUrl;
+                if (data.Contains(","))
+                {
+                    data = data.Substring(data.IndexOf(",") + 1);
+                }
+                return Convert.FromBase64String(data);
+            }
+            catch
+            {
+                return null;
             }
         }
 
@@ -216,6 +236,10 @@ namespace ProyectoIndividual
                     }
                 }
 
+                // Recuperar fotos adicionales si se utilizó enrolamiento multi-ángulo
+                byte[] imagenIzqBytes = ExtraerBytesBase64(hfFotoAnguloIzqBase64.Value);
+                byte[] imagenDerBytes = ExtraerBytesBase64(hfFotoAnguloDerBase64.Value);
+
                 var personal = new Personal
                 {
                     CedulaCivil = txtCedulaCivil.Text.Trim(),
@@ -247,27 +271,22 @@ namespace ProyectoIndividual
 
                 if (resultado.ok)
                 {
-                    // ==== GUARDAR FOTO PARA RECONOCIMIENTO FACIAL Y RE-ENTRENAR ====
-                    if (imagenBytes != null && imagenBytes.Length > 0)
-                    {
-                        bool guardado = reconocimientoFacialL.GuardarCaptura(docIdentidad, imagenBytes);
+                    // ==== GUARDAR FOTOS MULTI-ÁNGULO PARA RECONOCIMIENTO FACIAL Y RE-ENTRENAR ====
+                    var listaFotos = new System.Collections.Generic.List<byte[]>();
+                    if (imagenBytes != null && imagenBytes.Length > 0) listaFotos.Add(imagenBytes);
+                    if (imagenIzqBytes != null && imagenIzqBytes.Length > 0) listaFotos.Add(imagenIzqBytes);
+                    if (imagenDerBytes != null && imagenDerBytes.Length > 0) listaFotos.Add(imagenDerBytes);
 
-                        if (guardado)
+                    if (listaFotos.Count > 0)
+                    {
+                        try
                         {
-                            try
-                            {
-                                ReconocimientoFacialD.CargarDependenciasNativas();
-                                var entrenamiento = reconocimientoFacialL.InicializarModeloConFotosExistentes();
-                                System.Diagnostics.Debug.WriteLine($"Entrenamiento facial: {entrenamiento.Mensaje}");
-                            }
-                            catch (Exception exEnt)
-                            {
-                                System.Diagnostics.Debug.WriteLine($"Error re-entrenando modelo tras registro: {exEnt.Message}");
-                            }
+                            var resEnrol = reconocimientoFacialL.GuardarCapturasMultiples(docIdentidad, listaFotos);
+                            System.Diagnostics.Debug.WriteLine($"Enrolamiento facial militar ({listaFotos.Count} muestras): {resEnrol.mensaje}");
                         }
-                        else
+                        catch (Exception exEnt)
                         {
-                            System.Diagnostics.Debug.WriteLine("⚠️ No se pudo guardar la foto para reconocimiento facial");
+                            System.Diagnostics.Debug.WriteLine($"Error enrolando muestras faciales: {exEnt.Message}");
                         }
                     }
 

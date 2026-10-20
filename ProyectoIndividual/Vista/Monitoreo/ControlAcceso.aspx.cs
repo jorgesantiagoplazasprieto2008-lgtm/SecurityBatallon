@@ -16,6 +16,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
         private readonly ControlAccesoL controlAccesoL = new ControlAccesoL();
         private readonly RegistroSesionesL registroSesionesL = new RegistroSesionesL();
         private readonly ReconocimientoFacialL reconocimientoFacialL = new ReconocimientoFacialL();
+        private readonly AuditoriaBiometricaL auditoriaBiometricaL = new AuditoriaBiometricaL();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -38,6 +39,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
             pnlDetallesValidacion.Visible = false;
             pnlPaso2Visitante.Visible = false;
             badgeClasificacion.Visible = false;
+            pnlAlertaForense.Visible = false;
 
             lblEstado.Text = "Esperando captura facial o ingreso de documento...";
             lblEstado.CssClass = "status-display waiting text-center d-block";
@@ -210,13 +212,14 @@ namespace ProyectoIndividual.Vista.Monitoreo
         }
 
         // ============================================
-        // VALIDACIÓN FACIAL DESDE EL PANEL BIOMÉTRICO EN VIVO
+        // VALIDACIÓN FACIAL DESDE EL PANEL BIOMÉTRICO EN VIVO (CON PRUEBA DE VIDA Y AUDITORÍA FORENSE)
         // ============================================
         protected void btnValidarFacial_Click(object sender, EventArgs e)
         {
             try
             {
                 string imagenBase64 = hfImagenBase64.Value;
+                string imagenBase64Segunda = hfImagenBase64Segunda?.Value;
 
                 if (string.IsNullOrEmpty(imagenBase64))
                 {
@@ -227,8 +230,15 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 // Preservar la captura facial en la miniatura de la interfaz
                 imgCaptura.ImageUrl = imagenBase64;
 
-                string base64Data = imagenBase64.Replace("data:image/png;base64,", "").Replace("data:image/jpeg;base64,", "");
-                byte[] imagenBytes = Convert.FromBase64String(base64Data);
+                string base64Data1 = imagenBase64.Replace("data:image/png;base64,", "").Replace("data:image/jpeg;base64,", "");
+                byte[] imagenBytes1 = Convert.FromBase64String(base64Data1);
+
+                byte[] imagenBytes2 = null;
+                if (!string.IsNullOrEmpty(imagenBase64Segunda))
+                {
+                    string base64Data2 = imagenBase64Segunda.Replace("data:image/png;base64,", "").Replace("data:image/jpeg;base64,", "");
+                    imagenBytes2 = Convert.FromBase64String(base64Data2);
+                }
 
                 if (!reconocimientoFacialL.ModeloEntrenado())
                 {
@@ -240,13 +250,50 @@ namespace ProyectoIndividual.Vista.Monitoreo
                     }
                 }
 
-                // Reconocimiento facial en vivo buscando match entre todo el personal registrado
-                ValidacionBiometrica resultado = reconocimientoFacialL.ReconocerRostroEnVivo(imagenBytes);
+                // Identificar operador de guardia e IP de la terminal
+                string email = Session["Email"]?.ToString();
+                int idUsuarioOperador = !string.IsNullOrEmpty(email) ? registroSesionesL.ObtenerIdUsuarioPorEmail(email) : 1;
+                string ipTerminal = Request.UserHostAddress;
 
+                // Reconocimiento facial en vivo con evaluación de prueba de vida anti-spoofing
+                ValidacionBiometrica resultado;
+                if (imagenBytes2 != null && imagenBytes2.Length > 0)
+                {
+                    resultado = reconocimientoFacialL.ReconocerRostroEnVivoConPruebaVida(imagenBytes1, imagenBytes2);
+                }
+                else
+                {
+                    resultado = reconocimientoFacialL.ReconocerRostroEnVivo(imagenBytes1);
+                }
+
+                // 1. Verificación Anti-Spoofing: Si no superó la prueba de vida (foto impresa, pantalla o video estático)
+                if (!resultado.PruebaDeVidaSuperada)
+                {
+                    int idEvidencia = auditoriaBiometricaL.RegistrarEventoForense(
+                        idUsuarioOperador, null, imagenBytes1, resultado, ipTerminal, "Intento de suplantación detectado en sensor biométrico");
+
+                    string soundDeny = "if (typeof sonarTactico === 'function') { sonarTactico('denied'); }";
+                    ScriptManager.RegisterStartupScript(this, GetType(), "SonarDenegadoFacial", soundDeny, true);
+
+                    ActivarAlertaForense(
+                        "DEFCON 1: INTENTO DE SUPLANTACIÓN BIOMÉTRICA",
+                        $"{resultado.DetallePruebaVida} (Índice biológico: {resultado.IndiceVida:F2}%)",
+                        $"EVIDENCIA #{idEvidencia:D5}");
+
+                    MostrarAlertaTacticoMilitar(
+                        "ALERTA DE SEGURIDAD BIOMÉTRICA",
+                        $"<strong>Intento de suplantación bloqueado.</strong><br>{resultado.DetallePruebaVida}<br><br><small class='text-muted'>Cadena de custodia activada. Evidencia fotográfica archivada como <strong>#{idEvidencia:D5}</strong>.</small>",
+                        "error");
+                    return;
+                }
+
+                // 2. Verificación de Coincidencia de Identidad LBPH
                 if (resultado.Exitoso && resultado.Coincide && !string.IsNullOrEmpty(resultado.Documento))
                 {
-                    RegistrarEventoAuditoria("CONTROL_ACCESO", "VALIDACION_FACIAL_EXITOSA",
-                        $"Reconocimiento facial exitoso para documento: {resultado.Documento} (Confianza: {resultado.Confianza:P2})");
+                    int idEvidencia = auditoriaBiometricaL.RegistrarEventoForense(
+                        idUsuarioOperador, resultado.Documento, imagenBytes1, resultado, ipTerminal, "Acceso facial autorizado");
+
+                    pnlAlertaForense.Visible = false;
 
                     string soundScript = "if (typeof sonarTactico === 'function') { sonarTactico('ok'); }";
                     ScriptManager.RegisterStartupScript(this, GetType(), "SonarExitoFacial", soundScript, true);
@@ -256,10 +303,19 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 else
                 {
                     string motivo = !string.IsNullOrEmpty(resultado.Mensaje) ? resultado.Mensaje : "Rostro no identificado en el censo militar";
-                    RegistrarEventoAuditoria("CONTROL_ACCESO", "VALIDACION_FACIAL_NO_COINCIDE",
-                        $"Rostro no identificado en base biométrica. Detalle: {motivo}");
+                    int idEvidencia = auditoriaBiometricaL.RegistrarEventoForense(
+                        idUsuarioOperador, null, imagenBytes1, resultado, ipTerminal, motivo);
 
-                    MostrarMensajeError($"❌ Reconocimiento facial: {motivo}. Puede ingresar la cédula manualmente para verificar o autorizar ingreso de visitante.", "warning");
+                    string soundDeny = "if (typeof sonarTactico === 'function') { sonarTactico('denied'); }";
+                    ScriptManager.RegisterStartupScript(this, GetType(), "SonarNoCoincideFacial", soundDeny, true);
+
+                    string extraRostros = resultado.AdvertenciaMultiplesRostros ? $" [Alerta: {resultado.RostrosDetectados} rostros simultáneos]" : "";
+                    ActivarAlertaForense(
+                        "ROSTRO NO AUTORIZADO",
+                        $"{motivo}{extraRostros} (Distancia Chi2: {resultado.Distancia:F1})",
+                        $"REGISTRO #{idEvidencia:D5}");
+
+                    MostrarMensajeError($"❌ Reconocimiento facial: {motivo}. Puede ingresar la cédula manualmente para verificar o autorizar ingreso de visitante (Evidencia #{idEvidencia:D5}).", "warning");
                 }
             }
             catch (Exception ex)
@@ -858,6 +914,51 @@ namespace ProyectoIndividual.Vista.Monitoreo
             {
                 System.Diagnostics.Debug.WriteLine("Error al registrar auditoría: " + ex.Message);
             }
+        }
+
+        private void ActivarAlertaForense(string titulo, string detalle, string codigoEvidencia)
+        {
+            try
+            {
+                pnlAlertaForense.Visible = true;
+                lblTituloAlertaForense.Text = titulo;
+                lblDetalleAlertaForense.Text = detalle;
+                lblIdEvidenciaForense.Text = codigoEvidencia;
+                UpdatePanelPrincipal.Update();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error al activar alerta forense: " + ex.Message);
+            }
+        }
+
+        private void MostrarAlertaTacticoMilitar(string titulo, string mensajeHtml, string icono)
+        {
+            lblEstado.Text = "🚨 " + titulo;
+            lblEstado.CssClass = "status-display error text-center d-block";
+            divAlertValidacion.Attributes["class"] = "alert-military alert-military-danger mt-3";
+            iconAlertValidacion.Attributes["class"] = "bi bi-shield-slash-fill me-2 text-danger";
+            lblMensajeValidacion.Text = mensajeHtml;
+            pnlDetallesValidacion.Visible = true;
+
+            string safeTitulo = HttpUtility.JavaScriptStringEncode(titulo);
+            string safeHtml = HttpUtility.JavaScriptStringEncode(mensajeHtml);
+            string script = $@"
+                if (typeof Swal !== 'undefined') {{
+                    Swal.fire({{
+                        icon: '{icono}',
+                        title: '{safeTitulo}',
+                        html: '{safeHtml}',
+                        confirmButtonText: 'ENTENDIDO / PROTOCOLO MILITAR',
+                        confirmButtonColor: '#ff4d4d',
+                        background: '#0a0e17',
+                        color: '#ffffff'
+                    }});
+                }}
+            ";
+            ScriptManager.RegisterStartupScript(this, GetType(), "AlertaMilitarTactico", script, true);
+            ForzarVisibilidadPaneles();
+            UpdatePanelPrincipal.Update();
         }
 
         [WebMethod]

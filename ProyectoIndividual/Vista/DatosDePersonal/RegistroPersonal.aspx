@@ -32,21 +32,43 @@
 
                         <div class="photo-container">
                             <div class="photo-title">
-                                <i class="bi bi-camera-fill me-1"></i> Fotografía del Personal / Visitante
+                                <i class="bi bi-person-bounding-box me-1"></i> Biometría Facial del Personal
                             </div>
 
                             <!-- Selector de Modo de Captura -->
-                            <div class="btn-group w-100 mb-3" role="group" id="btnGroupModoFoto">
-                                <button type="button" class="btn btn-sm btn-military active" id="btnModoCamara" onclick="cambiarModoFoto('camara');">
-                                    <i class="bi bi-webcam me-1"></i> Cámara Web
+                            <div class="btn-group w-100 mb-2" role="group" id="btnGroupModoFoto">
+                                <button type="button" class="btn btn-sm btn-military active" id="btnModoMulti" onclick="cambiarModoCaptura('multi');">
+                                    <i class="bi bi-camera-reels me-1"></i> 3 Ángulos (Óptimo)
                                 </button>
-                                <button type="button" class="btn btn-sm btn-military-outline" id="btnModoArchivo" onclick="cambiarModoFoto('archivo');">
-                                    <i class="bi bi-folder2-open me-1"></i> Subir Archivo
+                                <button type="button" class="btn btn-sm btn-military-outline" id="btnModoSimple" onclick="cambiarModoCaptura('simple');">
+                                    <i class="bi bi-camera me-1"></i> 1 Foto
                                 </button>
+                                <button type="button" class="btn btn-sm btn-military-outline" id="btnModoArchivo" onclick="cambiarModoCaptura('archivo');">
+                                    <i class="bi bi-folder2-open me-1"></i> Archivo
+                                </button>
+                            </div>
+
+                            <!-- Barra de Pasos de Enrolamiento Multi-Ángulo -->
+                            <div id="enrolStepsBar" class="enrol-steps-bar">
+                                <div class="enrol-step-item active" id="stepIndicator1" onclick="seleccionarPasoManual(1);">
+                                    <i class="bi bi-person-fill"></i> 1. Frontal
+                                </div>
+                                <div class="enrol-step-item" id="stepIndicator2" onclick="seleccionarPasoManual(2);">
+                                    <i class="bi bi-arrow-left-square-fill"></i> 2. Perfil Izq
+                                </div>
+                                <div class="enrol-step-item" id="stepIndicator3" onclick="seleccionarPasoManual(3);">
+                                    <i class="bi bi-arrow-right-square-fill"></i> 3. Perfil Der
+                                </div>
                             </div>
 
                             <!-- Contenedor Visor de Cámara Web -->
                             <div id="seccionCamaraWeb" class="w-100">
+                                <!-- Banner de Instrucción Táctica -->
+                                <div id="enrolStepBanner" class="enrol-step-banner">
+                                    <i class="bi bi-shield-check text-info"></i>
+                                    <span id="enrolStepText">Paso 1/3: Mire de frente al sensor óptico</span>
+                                </div>
+
                                 <div class="camera-stream-wrapper position-relative mb-2">
                                     <video id="videoWebcam" autoplay playsinline class="w-100 rounded border d-none" style="max-height: 220px; object-fit: cover; background: #000; border-color: #00ffc8 !important;"></video>
                                     <div id="cameraReticle" class="camera-reticle d-none">
@@ -54,47 +76,68 @@
                                         <div class="reticle-corner top-right"></div>
                                         <div class="reticle-corner bottom-left"></div>
                                         <div class="reticle-corner bottom-right"></div>
-                                        <span class="reticle-text">ENFOQUE FACIAL</span>
+                                        <span id="reticleTexto" class="reticle-text">ENFOQUE FACIAL</span>
                                     </div>
                                     <canvas id="canvasCaptura" class="d-none"></canvas>
                                 </div>
 
                                 <div class="d-flex flex-wrap gap-2 justify-content-center mb-2">
                                     <button type="button" id="btnIniciarCamara" class="btn btn-sm btn-outline-info" onclick="iniciarCamara();">
-                                        <i class="bi bi-power me-1"></i> Encender Cámara
+                                        <i class="bi bi-power me-1"></i> Encender Sensor
                                     </button>
-                                    <button type="button" id="btnCapturarFoto" class="btn btn-sm btn-success d-none" onclick="capturarFotoCamara();">
-                                        <i class="bi bi-camera me-1"></i> Tomar Foto
+                                    <button type="button" id="btnCapturarPaso" class="btn btn-sm btn-success d-none" onclick="capturarPasoActual();">
+                                        <i class="bi bi-camera-fill me-1"></i> <span id="btnCapturarTexto">Tomar Foto (Paso 1)</span>
                                     </button>
-                                    <button type="button" id="btnRetomarFoto" class="btn btn-sm btn-warning d-none" onclick="retomarFoto();">
-                                        <i class="bi bi-arrow-repeat me-1"></i> Repetir Foto
+                                    <button type="button" id="btnAsistenteRafaga" class="btn btn-sm btn-outline-warning d-none" onclick="iniciarAsistenteRafaga();">
+                                        <i class="bi bi-lightning-charge-fill me-1"></i> Ráfaga Asistida (3 Tomas)
+                                    </button>
+                                    <button type="button" id="btnReiniciarEnrol" class="btn btn-sm btn-outline-secondary d-none" onclick="reiniciarEnrolamiento();">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reiniciar
                                     </button>
                                     <button type="button" id="btnDetenerCamara" class="btn btn-sm btn-outline-danger d-none" onclick="detenerCamara();">
                                         <i class="bi bi-stop-circle me-1"></i> Apagar
                                     </button>
                                 </div>
-                                <div id="camaraEstadoTexto" class="small text-muted mb-2">Cámara apagada. Haga clic en Encender Cámara para capturar en vivo.</div>
+                                <div id="camaraEstadoTexto" class="small text-muted mb-2">Sensor biométrico apagado. Encienda para iniciar captura.</div>
                             </div>
 
-                            <!-- Previsualización de Foto (Resultado de Cámara o Archivo) -->
-                            <div class="preview-wrapper position-relative">
-                                <asp:Image ID="imgPreview" runat="server"
-                                    CssClass="img-fluid rounded border mb-2"
-                                    ImageUrl="https://placehold.co/200x200/1a1a2e/00ffc8?text=Sin+Foto"
-                                    ClientIDMode="Static" />
-                                <div id="badgeFotoCapturada" class="badge bg-success position-absolute bottom-0 start-50 translate-middle-x mb-3 d-none">
-                                    <i class="bi bi-check-circle me-1"></i> Foto Capturada
+                            <!-- Miniaturas de Muestras Enroladas (3 Tomas) -->
+                            <div id="seccionThumbnails" class="enrol-thumbs-grid mb-2">
+                                <div class="enrol-thumb-card active" id="thumbCard1" onclick="seleccionarPasoManual(1);">
+                                    <img id="imgThumb1" src="https://placehold.co/100x100/1a1a2e/00ffc8?text=1.+Frontal" alt="Frontal" />
+                                    <span class="enrol-thumb-label" id="labelThumb1">1. Frontal</span>
+                                </div>
+                                <div class="enrol-thumb-card" id="thumbCard2" onclick="seleccionarPasoManual(2);">
+                                    <img id="imgThumb2" src="https://placehold.co/100x100/1a1a2e/4dabf7?text=2.+Izq" alt="Perfil Izquierdo" />
+                                    <span class="enrol-thumb-label" id="labelThumb2">2. Perfil Izq</span>
+                                </div>
+                                <div class="enrol-thumb-card" id="thumbCard3" onclick="seleccionarPasoManual(3);">
+                                    <img id="imgThumb3" src="https://placehold.co/100x100/1a1a2e/4dabf7?text=3.+Der" alt="Perfil Derecho" />
+                                    <span class="enrol-thumb-label" id="labelThumb3">3. Perfil Der</span>
                                 </div>
                             </div>
 
-                            <!-- Campo Oculto para Almacenar la Imagen Base64 de la Cámara -->
+                            <!-- Previsualización de Foto Principal / Perfil Oficial -->
+                            <div class="preview-wrapper position-relative w-100 text-center">
+                                <asp:Image ID="imgPreview" runat="server"
+                                    CssClass="img-fluid rounded border mb-2"
+                                    ImageUrl="https://placehold.co/200x200/1a1a2e/00ffc8?text=Foto+Oficial"
+                                    ClientIDMode="Static" style="max-height: 140px; object-fit: cover;" />
+                                <div id="badgeFotoCapturada" class="badge bg-success position-absolute bottom-0 start-50 translate-middle-x mb-3 d-none">
+                                    <i class="bi bi-shield-check me-1"></i> Muestra Lista
+                                </div>
+                            </div>
+
+                            <!-- Campos Ocultos para Almacenar las Imágenes Base64 -->
                             <asp:HiddenField ID="hfFotoCapturadaBase64" runat="server" ClientIDMode="Static" />
+                            <asp:HiddenField ID="hfFotoAnguloIzqBase64" runat="server" ClientIDMode="Static" />
+                            <asp:HiddenField ID="hfFotoAnguloDerBase64" runat="server" ClientIDMode="Static" />
 
                             <!-- Contenedor Subida Tradicional por Archivo (Alternativa) -->
                             <div id="seccionArchivo" class="w-100 mt-2 d-none">
                                 <div class="file-upload-wrapper">
                                     <label class="form-label small text-muted d-block text-start">
-                                        <i class="bi bi-shield-check me-1"></i> Solo archivos de imagen confiables (.jpg, .png):
+                                        <i class="bi bi-shield-check me-1"></i> Archivo fotográfico (.jpg, .png):
                                     </label>
                                     <asp:FileUpload ID="fuFoto" runat="server"
                                         CssClass="form-control"
@@ -103,8 +146,8 @@
                                 </div>
                             </div>
 
-                            <small style="color: rgba(255,255,255,0.3); font-size: 0.72rem; display: block; margin-top: 8px;">
-                                <i class="bi bi-shield-lock me-1"></i> La captura directa desde cámara previene la carga de ficheros maliciosos.
+                            <small style="color: rgba(255,255,255,0.4); font-size: 0.72rem; display: block; margin-top: 6px;">
+                                <i class="bi bi-cpu me-1"></i> El enrolamiento de 3 ángulos optimiza la precisión del clasificador LBPH militar.
                             </small>
                         </div>
 
@@ -302,39 +345,87 @@
 
     </div>
 
-    <!-- ===== SCRIPTS ===== -->
+    <!-- ===== SCRIPTS ASISTENTE BIOMÉTRICO MULTI-ÁNGULO ===== -->
     <script type="text/javascript">
         let streamCamara = null;
+        let modoCapturaActual = 'multi'; // 'multi' | 'simple' | 'archivo'
+        let pasoEnrolamiento = 1; // 1: Frontal, 2: Izquierda, 3: Derecha
+        let muestrasEnroladas = {
+            1: null, // Frontal
+            2: null, // Perfil Izq
+            3: null  // Perfil Der
+        };
+        let audioCtx = null;
 
-        function cambiarModoFoto(modo) {
-            const btnCamara = document.getElementById('btnModoCamara');
+        function emitirBeep(frecuencia = 880, duracionMs = 120) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(frecuencia, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duracionMs / 1000));
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + (duracionMs / 1000));
+            } catch (e) { }
+        }
+
+        function cambiarModoCaptura(modo) {
+            modoCapturaActual = modo;
+            const btnMulti = document.getElementById('btnModoMulti');
+            const btnSimple = document.getElementById('btnModoSimple');
             const btnArchivo = document.getElementById('btnModoArchivo');
             const seccionCamara = document.getElementById('seccionCamaraWeb');
             const seccionArchivo = document.getElementById('seccionArchivo');
+            const stepsBar = document.getElementById('enrolStepsBar');
+            const banner = document.getElementById('enrolStepBanner');
+            const thumbsGrid = document.getElementById('seccionThumbnails');
+            const btnRafaga = document.getElementById('btnAsistenteRafaga');
 
-            if (modo === 'camara') {
-                btnCamara.classList.add('active');
-                btnCamara.classList.remove('btn-military-outline');
-                btnCamara.classList.add('btn-military');
+            // Reset buttons
+            [btnMulti, btnSimple, btnArchivo].forEach(b => {
+                if (b) {
+                    b.classList.remove('active', 'btn-military');
+                    b.classList.add('btn-military-outline');
+                }
+            });
 
-                btnArchivo.classList.remove('active');
-                btnArchivo.classList.remove('btn-military');
-                btnArchivo.classList.add('btn-military-outline');
-
-                seccionCamara.classList.remove('d-none');
-                seccionArchivo.classList.add('d-none');
+            if (modo === 'multi') {
+                if (btnMulti) {
+                    btnMulti.classList.add('active', 'btn-military');
+                    btnMulti.classList.remove('btn-military-outline');
+                }
+                if (seccionCamara) seccionCamara.classList.remove('d-none');
+                if (seccionArchivo) seccionArchivo.classList.add('d-none');
+                if (stepsBar) stepsBar.classList.remove('d-none');
+                if (banner) banner.classList.remove('d-none');
+                if (thumbsGrid) thumbsGrid.classList.remove('d-none');
+                if (btnRafaga && streamCamara) btnRafaga.classList.remove('d-none');
+                actualizarInstruccionPaso(pasoEnrolamiento);
+            } else if (modo === 'simple') {
+                if (btnSimple) {
+                    btnSimple.classList.add('active', 'btn-military');
+                    btnSimple.classList.remove('btn-military-outline');
+                }
+                if (seccionCamara) seccionCamara.classList.remove('d-none');
+                if (seccionArchivo) seccionArchivo.classList.add('d-none');
+                if (stepsBar) stepsBar.classList.add('d-none');
+                if (banner) banner.classList.add('d-none');
+                if (thumbsGrid) thumbsGrid.classList.add('d-none');
+                if (btnRafaga) btnRafaga.classList.add('d-none');
+                const btnCapturarTxt = document.getElementById('btnCapturarTexto');
+                if (btnCapturarTxt) btnCapturarTxt.innerText = 'Tomar Foto';
             } else {
-                btnArchivo.classList.add('active');
-                btnArchivo.classList.remove('btn-military-outline');
-                btnArchivo.classList.add('btn-military');
-
-                btnCamara.classList.remove('active');
-                btnCamara.classList.remove('btn-military');
-                btnCamara.classList.add('btn-military-outline');
-
-                seccionArchivo.classList.remove('d-none');
-                seccionCamara.classList.add('d-none');
-
+                if (btnArchivo) {
+                    btnArchivo.classList.add('active', 'btn-military');
+                    btnArchivo.classList.remove('btn-military-outline');
+                }
+                if (seccionCamara) seccionCamara.classList.add('d-none');
+                if (seccionArchivo) seccionArchivo.classList.remove('d-none');
                 detenerCamara();
             }
         }
@@ -343,13 +434,14 @@
             const video = document.getElementById('videoWebcam');
             const reticle = document.getElementById('cameraReticle');
             const btnIniciar = document.getElementById('btnIniciarCamara');
-            const btnCapturar = document.getElementById('btnCapturarFoto');
+            const btnCapturar = document.getElementById('btnCapturarPaso');
+            const btnRafaga = document.getElementById('btnAsistenteRafaga');
+            const btnReiniciar = document.getElementById('btnReiniciarEnrol');
             const btnDetener = document.getElementById('btnDetenerCamara');
-            const btnRetomar = document.getElementById('btnRetomarFoto');
             const textoEstado = document.getElementById('camaraEstadoTexto');
 
             try {
-                if (textoEstado) textoEstado.innerText = 'Accediendo a la cámara del dispositivo...';
+                if (textoEstado) textoEstado.innerText = 'Conectando al sensor óptico...';
 
                 streamCamara = await navigator.mediaDevices.getUserMedia({
                     video: {
@@ -369,27 +461,71 @@
                 if (btnIniciar) btnIniciar.classList.add('d-none');
                 if (btnCapturar) btnCapturar.classList.remove('d-none');
                 if (btnDetener) btnDetener.classList.remove('d-none');
-                if (btnRetomar) btnRetomar.classList.add('d-none');
+                if (btnReiniciar) btnReiniciar.classList.remove('d-none');
+                if (modoCapturaActual === 'multi' && btnRafaga) btnRafaga.classList.remove('d-none');
 
-                if (textoEstado) textoEstado.innerText = '🟢 Cámara activa. Centre el rostro en la retícula y presione "Tomar Foto".';
+                actualizarInstruccionPaso(pasoEnrolamiento);
+                emitirBeep(920, 80);
             } catch (err) {
-                console.error('Error al encender cámara:', err);
+                console.error('Error al encender sensor:', err);
                 if (textoEstado) textoEstado.innerText = '❌ No se pudo acceder a la cámara: ' + (err.message || 'Permiso denegado');
             }
         }
 
-        function capturarFotoCamara() {
-            const video = document.getElementById('videoWebcam');
-            const canvas = document.getElementById('canvasCaptura');
-            const imgPreview = document.getElementById('imgPreview');
-            const hfFoto = document.getElementById('hfFotoCapturadaBase64');
-            const reticle = document.getElementById('cameraReticle');
-            const btnCapturar = document.getElementById('btnCapturarFoto');
-            const btnRetomar = document.getElementById('btnRetomarFoto');
-            const badge = document.getElementById('badgeFotoCapturada');
+        function actualizarInstruccionPaso(paso) {
+            const bannerTxt = document.getElementById('enrolStepText');
+            const reticleTxt = document.getElementById('reticleTexto');
+            const btnCapturarTxt = document.getElementById('btnCapturarTexto');
             const textoEstado = document.getElementById('camaraEstadoTexto');
 
-            if (!video || !streamCamara) return;
+            // Actualizar indicadores visuales de pasos
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById('stepIndicator' + i);
+                const thumb = document.getElementById('thumbCard' + i);
+                if (el) {
+                    el.classList.remove('active');
+                    if (muestrasEnroladas[i]) el.classList.add('completed');
+                    if (i === paso) el.classList.add('active');
+                }
+                if (thumb) {
+                    thumb.classList.remove('active');
+                    if (i === paso) thumb.classList.add('active');
+                }
+            }
+
+            if (modoCapturaActual === 'simple') {
+                if (btnCapturarTxt) btnCapturarTxt.innerText = 'Tomar Foto';
+                if (textoEstado) textoEstado.innerText = '🟢 Sensor activo. Centre el rostro y presione Tomar Foto.';
+                return;
+            }
+
+            if (paso === 1) {
+                if (bannerTxt) bannerTxt.innerHTML = '<strong>Paso 1/3:</strong> Mire directamente al sensor (Posición Frontal)';
+                if (reticleTxt) reticleTxt.innerText = '1. ENFOQUE FRONTAL';
+                if (btnCapturarTxt) btnCapturarTxt.innerText = 'Capturar Frontal (1/3)';
+                if (textoEstado) textoEstado.innerText = '🟢 Enrolamiento: Tome la foto frontal del personal.';
+            } else if (paso === 2) {
+                if (bannerTxt) bannerTxt.innerHTML = '<strong>Paso 2/3:</strong> Gire levemente la cabeza a la IZQUIERDA (~15°)';
+                if (reticleTxt) reticleTxt.innerText = '2. PERFIL IZQUIERDO';
+                if (btnCapturarTxt) btnCapturarTxt.innerText = 'Capturar Perfil Izq (2/3)';
+                if (textoEstado) textoEstado.innerText = '🟢 Enrolamiento: Incline levemente la mirada a la izquierda.';
+            } else if (paso === 3) {
+                if (bannerTxt) bannerTxt.innerHTML = '<strong>Paso 3/3:</strong> Gire levemente la cabeza a la DERECHA (~15°)';
+                if (reticleTxt) reticleTxt.innerText = '3. PERFIL DERECHO';
+                if (btnCapturarTxt) btnCapturarTxt.innerText = 'Capturar Perfil Der (3/3)';
+                if (textoEstado) textoEstado.innerText = '🟢 Enrolamiento: Incline levemente la mirada a la derecha.';
+            }
+        }
+
+        function seleccionarPasoManual(paso) {
+            pasoEnrolamiento = paso;
+            actualizarInstruccionPaso(paso);
+        }
+
+        function capturarFrameActual() {
+            const video = document.getElementById('videoWebcam');
+            const canvas = document.getElementById('canvasCaptura');
+            if (!video || !streamCamara) return null;
 
             const w = video.videoWidth || 640;
             const h = video.videoHeight || 480;
@@ -398,31 +534,117 @@
 
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0, w, h);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-            if (imgPreview) {
-                imgPreview.src = dataUrl;
-            }
-            if (hfFoto) {
-                hfFoto.value = dataUrl;
-            }
-
-            if (badge) badge.classList.remove('d-none');
-
-            detenerCamara(false);
-            video.classList.add('d-none');
-            if (reticle) reticle.classList.add('d-none');
-
-            if (btnCapturar) btnCapturar.classList.add('d-none');
-            if (btnRetomar) btnRetomar.classList.remove('d-none');
-
-            if (textoEstado) textoEstado.innerText = '✅ Fotografía capturada con éxito y vinculada al registro.';
+            return canvas.toDataURL('image/jpeg', 0.92);
         }
 
-        function retomarFoto() {
+        function capturarPasoActual() {
+            const dataUrl = capturarFrameActual();
+            if (!dataUrl) return;
+
+            emitirBeep(1200, 150);
+
+            if (modoCapturaActual === 'simple') {
+                muestrasEnroladas[1] = dataUrl;
+                document.getElementById('hfFotoCapturadaBase64').value = dataUrl;
+                const imgPrev = document.getElementById('imgPreview');
+                if (imgPrev) imgPrev.src = dataUrl;
+                const badge = document.getElementById('badgeFotoCapturada');
+                if (badge) badge.classList.remove('d-none');
+                detenerCamara(false);
+                document.getElementById('camaraEstadoTexto').innerText = '✅ Fotografía capturada exitosamente.';
+                return;
+            }
+
+            // Modo Multi-Ángulo
+            muestrasEnroladas[pasoEnrolamiento] = dataUrl;
+
+            // Actualizar miniatura correspondiente
+            const imgThumb = document.getElementById('imgThumb' + pasoEnrolamiento);
+            const thumbCard = document.getElementById('thumbCard' + pasoEnrolamiento);
+            if (imgThumb) imgThumb.src = dataUrl;
+            if (thumbCard) thumbCard.classList.add('captured');
+
+            // Asignar al HiddenField correspondiente
+            if (pasoEnrolamiento === 1) {
+                document.getElementById('hfFotoCapturadaBase64').value = dataUrl;
+                const imgPrev = document.getElementById('imgPreview');
+                if (imgPrev) imgPrev.src = dataUrl;
+            } else if (pasoEnrolamiento === 2) {
+                document.getElementById('hfFotoAnguloIzqBase64').value = dataUrl;
+            } else if (pasoEnrolamiento === 3) {
+                document.getElementById('hfFotoAnguloDerBase64').value = dataUrl;
+            }
+
+            // Si se completaron las 3 tomas
+            if (muestrasEnroladas[1] && muestrasEnroladas[2] && muestrasEnroladas[3]) {
+                const badge = document.getElementById('badgeFotoCapturada');
+                if (badge) {
+                    badge.innerHTML = '<i class="bi bi-shield-fill-check me-1"></i> 3 Ángulos Enrolados';
+                    badge.classList.remove('d-none');
+                }
+                document.getElementById('camaraEstadoTexto').innerText = '✅ Enrolamiento multi-ángulo completo (3/3 muestras listas para entrenar).';
+                actualizarInstruccionPaso(pasoEnrolamiento);
+                emitirBeep(1500, 300);
+            } else {
+                // Avanzar al siguiente paso pendiente
+                if (pasoEnrolamiento === 1) pasoEnrolamiento = 2;
+                else if (pasoEnrolamiento === 2) pasoEnrolamiento = 3;
+                actualizarInstruccionPaso(pasoEnrolamiento);
+            }
+        }
+
+        async function iniciarAsistenteRafaga() {
+            if (!streamCamara) return;
+            const btnRafaga = document.getElementById('btnAsistenteRafaga');
+            const btnCapturar = document.getElementById('btnCapturarPaso');
+            if (btnRafaga) btnRafaga.disabled = true;
+            if (btnCapturar) btnCapturar.disabled = true;
+
+            const estado = document.getElementById('camaraEstadoTexto');
+
+            for (let paso = 1; paso <= 3; paso++) {
+                pasoEnrolamiento = paso;
+                actualizarInstruccionPaso(paso);
+
+                for (let cuenta = 2; cuenta >= 1; cuenta--) {
+                    if (estado) estado.innerText = `⏳ Ráfaga asistida: Prepárese para toma ${paso}/3 en ${cuenta}s...`;
+                    emitirBeep(700, 60);
+                    await new Promise(r => setTimeout(r, 900));
+                }
+
+                capturarPasoActual();
+                await new Promise(r => setTimeout(r, 600));
+            }
+
+            if (btnRafaga) btnRafaga.disabled = false;
+            if (btnCapturar) btnCapturar.disabled = false;
+        }
+
+        function reiniciarEnrolamiento() {
+            muestrasEnroladas = { 1: null, 2: null, 3: null };
+            pasoEnrolamiento = 1;
+
+            ['hfFotoCapturadaBase64', 'hfFotoAnguloIzqBase64', 'hfFotoAnguloDerBase64'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            const imgPrev = document.getElementById('imgPreview');
+            if (imgPrev) imgPrev.src = 'https://placehold.co/200x200/1a1a2e/00ffc8?text=Foto+Oficial';
+
             const badge = document.getElementById('badgeFotoCapturada');
             if (badge) badge.classList.add('d-none');
-            iniciarCamara();
+
+            for (let i = 1; i <= 3; i++) {
+                const thumb = document.getElementById('imgThumb' + i);
+                const card = document.getElementById('thumbCard' + i);
+                const step = document.getElementById('stepIndicator' + i);
+                if (thumb) thumb.src = `https://placehold.co/100x100/1a1a2e/${i === 1 ? '00ffc8' : '4dabf7'}?text=${i}.+${i === 1 ? 'Frontal' : (i === 2 ? 'Izq' : 'Der')}`;
+                if (card) card.classList.remove('captured');
+                if (step) step.classList.remove('completed');
+            }
+
+            actualizarInstruccionPaso(1);
         }
 
         function detenerCamara(limpiarEstado = true) {
@@ -441,50 +663,18 @@
             if (reticle) reticle.classList.add('d-none');
 
             const btnIniciar = document.getElementById('btnIniciarCamara');
-            const btnCapturar = document.getElementById('btnCapturarFoto');
+            const btnCapturar = document.getElementById('btnCapturarPaso');
+            const btnRafaga = document.getElementById('btnAsistenteRafaga');
             const btnDetener = document.getElementById('btnDetenerCamara');
-            const btnRetomar = document.getElementById('btnRetomarFoto');
-            const textoEstado = document.getElementById('camaraEstadoTexto');
 
             if (btnIniciar) btnIniciar.classList.remove('d-none');
             if (btnCapturar) btnCapturar.classList.add('d-none');
+            if (btnRafaga) btnRafaga.classList.add('d-none');
             if (btnDetener) btnDetener.classList.add('d-none');
 
-            if (limpiarEstado && textoEstado) {
-                textoEstado.innerText = 'Cámara apagada.';
-            }
-        }
-
-        // ===== CAMBIAR ENTRE MODO CÁMARA Y MODO SUBIR ARCHIVO =====
-        function cambiarModoFoto(modo) {
-            const seccionCamara = document.getElementById('seccionCamaraWeb');
-            const seccionArchivo = document.getElementById('seccionArchivo');
-            const btnCamara = document.getElementById('btnModoCamara');
-            const btnArchivo = document.getElementById('btnModoArchivo');
-
-            if (modo === 'camara') {
-                if (seccionCamara) seccionCamara.classList.remove('d-none');
-                if (seccionArchivo) seccionArchivo.classList.add('d-none');
-                if (btnCamara) {
-                    btnCamara.classList.add('btn-military', 'active');
-                    btnCamara.classList.remove('btn-military-outline');
-                }
-                if (btnArchivo) {
-                    btnArchivo.classList.add('btn-military-outline');
-                    btnArchivo.classList.remove('btn-military', 'active');
-                }
-            } else {
-                detenerCamara(true);
-                if (seccionCamara) seccionCamara.classList.add('d-none');
-                if (seccionArchivo) seccionArchivo.classList.remove('d-none');
-                if (btnArchivo) {
-                    btnArchivo.classList.add('btn-military', 'active');
-                    btnArchivo.classList.remove('btn-military-outline');
-                }
-                if (btnCamara) {
-                    btnCamara.classList.add('btn-military-outline');
-                    btnCamara.classList.remove('btn-military', 'active');
-                }
+            if (limpiarEstado) {
+                const estado = document.getElementById('camaraEstadoTexto');
+                if (estado) estado.innerText = 'Sensor biométrico apagado.';
             }
         }
 
@@ -494,13 +684,9 @@
                 let reader = new FileReader();
                 reader.onload = function (e) {
                     let img = document.getElementById('imgPreview');
-                    if (img) {
-                        img.src = e.target.result;
-                    }
+                    if (img) img.src = e.target.result;
                     let hf = document.getElementById('hfFotoCapturadaBase64');
-                    if (hf) {
-                        hf.value = e.target.result;
-                    }
+                    if (hf) hf.value = e.target.result;
                     let badge = document.getElementById('badgeFotoCapturada');
                     if (badge) {
                         badge.innerHTML = '<i class="bi bi-file-earmark-image me-1"></i> Foto de Archivo Cargada';
@@ -512,7 +698,7 @@
             }
         }
 
-        // ===== VALIDACIÓN DE TELÉFONO (SOLO NÚMEROS) =====
+        // ===== INICIALIZACIÓN =====
         document.addEventListener('DOMContentLoaded', function () {
             let telefono = document.getElementById('<%= txtTelefono.ClientID %>');
             if (telefono) {
@@ -531,7 +717,6 @@
             }
         });
 
-        console.log('📋 Registro Personal - Batallón de Drones');
+        console.log('📋 Registro Personal - Asistente Biométrico Multi-Ángulo Activo');
     </script>
-
 </asp:Content>

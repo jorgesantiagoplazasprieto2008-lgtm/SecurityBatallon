@@ -51,6 +51,15 @@ namespace ProyectoIndividual.Vista.Monitoreo
         protected global::System.Web.UI.WebControls.LinkButton btnTabVehiculos;
 
         /// <summary>
+        /// btnTabBiometria control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnTabBiometria;
+
+        /// <summary>
         /// txtFechaInicio control.
         /// </summary>
         /// <remarks>
@@ -382,5 +391,25 @@ namespace ProyectoIndividual.Vista.Monitoreo
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblUltimaActualizacion;
+
+        protected global::System.Web.UI.WebControls.TextBox txtFechaInicioBio;
+        protected global::System.Web.UI.WebControls.TextBox txtFechaFinBio;
+        protected global::System.Web.UI.WebControls.DropDownList ddlResultadoBio;
+        protected global::System.Web.UI.WebControls.TextBox txtFiltroDocBio;
+        protected global::System.Web.UI.WebControls.Button btnFiltrarBio;
+        protected global::System.Web.UI.WebControls.Button btnLimpiarBio;
+        protected global::System.Web.UI.WebControls.Label lblBioTotal;
+        protected global::System.Web.UI.WebControls.Label lblBioExitosos;
+        protected global::System.Web.UI.WebControls.Label lblBioSpoofing;
+        protected global::System.Web.UI.WebControls.Label lblBioDenegados;
+        protected global::System.Web.UI.WebControls.Label lblTotalBioRegistros;
+        protected global::System.Web.UI.WebControls.GridView gvAuditoriaBiometrica;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportarBioExcel;
+        protected global::System.Web.UI.WebControls.LinkButton btnSincronizarMotor;
+        protected global::System.Web.UI.WebControls.Label lblMotorEstadoBadge;
+        protected global::System.Web.UI.WebControls.Label lblMotorPersonalCount;
+        protected global::System.Web.UI.WebControls.Label lblMotorMuestrasCount;
+        protected global::System.Web.UI.WebControls.Label lblMotorTamano;
+        protected global::System.Web.UI.WebControls.Label lblMotorFecha;
     }
 }

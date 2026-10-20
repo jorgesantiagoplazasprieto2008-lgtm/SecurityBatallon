@@ -303,6 +303,24 @@ namespace ProyectoIndividual.Vista.Monitoreo
         protected global::System.Web.UI.WebControls.HiddenField hfImagenBase64;
 
         /// <summary>
+        /// hfImagenBase64Segunda control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfImagenBase64Segunda;
+
+        /// <summary>
+        /// hfPruebaVidaScore control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfPruebaVidaScore;
+
+        /// <summary>
         /// btnValidarFacial control.
         /// </summary>
         /// <remarks>
@@ -346,6 +364,42 @@ namespace ProyectoIndividual.Vista.Monitoreo
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litTextoClasificacion;
+
+        /// <summary>
+        /// pnlAlertaForense control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlAlertaForense;
+
+        /// <summary>
+        /// lblTituloAlertaForense control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblTituloAlertaForense;
+
+        /// <summary>
+        /// lblDetalleAlertaForense control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblDetalleAlertaForense;
+
+        /// <summary>
+        /// lblIdEvidenciaForense control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblIdEvidenciaForense;
 
         /// <summary>
         /// pnlPaso2Visitante control.

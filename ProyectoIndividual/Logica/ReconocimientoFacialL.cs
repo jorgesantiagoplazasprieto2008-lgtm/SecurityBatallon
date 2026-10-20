@@ -122,36 +122,49 @@ namespace ProyectoIndividual.Logica
                 if (!datos.ExisteModelo())
                 {
                     resultado.Exitoso = false;
-                    resultado.Mensaje = "El modelo facial no está entrenado. " +
+                    resultado.Mensaje = "El modelo facial LBPH no está compilado. " +
                                        "Registra personal con fotos o entrena el modelo manualmente.";
                     return resultado;
                 }
 
-                var (success, idPersonal, confidence) = datos.Reconocer(imagen);
+                var det = datos.ReconocerDetallado(imagen);
 
-                if (success)
+                resultado.Distancia = det.Distancia;
+                resultado.NivelSeguridad = det.NivelSeguridad;
+                resultado.RostrosDetectados = det.RostrosDetectados;
+                resultado.AdvertenciaMultiplesRostros = det.AdvertenciaMultiplesRostros;
+                resultado.CalidadMuestra = det.CalidadMuestra;
+
+                if (det.Exitoso && !string.IsNullOrEmpty(det.IdPersonal))
                 {
                     resultado.Exitoso = true;
-                    resultado.Documento = idPersonal;
-                    resultado.Confianza = confidence;
+                    resultado.Documento = det.IdPersonal;
+                    resultado.Confianza = det.Confianza;
+
+                    string advertencia = det.AdvertenciaMultiplesRostros
+                        ? " [ALERTA: Se detectaron múltiples rostros en el sensor]"
+                        : "";
 
                     if (!string.IsNullOrEmpty(documento))
                     {
-                        resultado.Coincide = idPersonal == documento;
+                        resultado.Coincide = det.IdPersonal == documento;
                         resultado.Mensaje = resultado.Coincide
-                            ? $"✅ Reconocimiento exitoso. Coincidencia: {confidence:P2}"
-                            : $"❌ No coincide. Se esperaba {documento}, se obtuvo {idPersonal}";
+                            ? $"✅ Reconocimiento militar exitoso (Nivel {det.NivelSeguridad}). Coincidencia: {det.Confianza:P1}{advertencia}"
+                            : $"❌ Discrepancia biométrica. Se esperaba {documento}, pero el sensor detectó {det.IdPersonal}{advertencia}";
                     }
                     else
                     {
                         resultado.Coincide = true;
-                        resultado.Mensaje = $"✅ Reconocimiento exitoso: {idPersonal} ({confidence:P2} de coincidencia)";
+                        resultado.Mensaje = $"✅ Personal identificado: C.C. {det.IdPersonal} ({det.Confianza:P1} de coincidencia, Nivel {det.NivelSeguridad}){advertencia}";
                     }
                 }
                 else
                 {
                     resultado.Exitoso = false;
-                    resultado.Mensaje = "❌ No se pudo hacer coincidir el rostro con personal registrado.";
+                    resultado.Coincide = false;
+                    resultado.Mensaje = !string.IsNullOrEmpty(det.MensajeError)
+                        ? det.MensajeError
+                        : "❌ Rostro no identificado en el censo biométrico del batallón.";
                 }
             }
             catch (Exception ex)
@@ -167,6 +180,69 @@ namespace ProyectoIndividual.Logica
         public ValidacionBiometrica ReconocerRostroEnVivo(byte[] imagen)
         {
             return Reconocer(null, imagen);
+        }
+
+        public ValidacionBiometrica ReconocerRostroEnVivoConPruebaVida(byte[] frame1, byte[] frame2)
+        {
+            ValidacionBiometrica resultado = new ValidacionBiometrica();
+
+            try
+            {
+                if (!datos.ExisteModelo())
+                {
+                    resultado.Exitoso = false;
+                    resultado.Mensaje = "El modelo facial LBPH no está compilado. Registre personal o sincronice fotos.";
+                    return resultado;
+                }
+
+                var det = datos.ReconocerConPruebaDeVida(frame1, frame2);
+
+                resultado.Distancia = det.Distancia;
+                resultado.NivelSeguridad = det.NivelSeguridad;
+                resultado.RostrosDetectados = det.RostrosDetectados;
+                resultado.AdvertenciaMultiplesRostros = det.AdvertenciaMultiplesRostros;
+                resultado.CalidadMuestra = det.CalidadMuestra;
+                resultado.PruebaDeVidaSuperada = det.PruebaDeVidaSuperada;
+                resultado.IndiceVida = det.IndiceVida;
+                resultado.DetallePruebaVida = det.DetallePruebaVida;
+
+                if (!det.PruebaDeVidaSuperada)
+                {
+                    resultado.Exitoso = false;
+                    resultado.Coincide = false;
+                    resultado.Mensaje = det.MensajeError;
+                    return resultado;
+                }
+
+                if (det.Exitoso && !string.IsNullOrEmpty(det.IdPersonal))
+                {
+                    resultado.Exitoso = true;
+                    resultado.Documento = det.IdPersonal;
+                    resultado.Confianza = det.Confianza;
+                    resultado.Coincide = true;
+
+                    string advertencia = det.AdvertenciaMultiplesRostros
+                        ? " [ALERTA: Se detectaron múltiples rostros en el sensor]"
+                        : "";
+
+                    resultado.Mensaje = $"✅ Personal identificado: C.C. {det.IdPersonal} ({det.Confianza:P1} coincidencia, Nivel {det.NivelSeguridad}, Vida: {det.IndiceVida:F1}%){advertencia}";
+                }
+                else
+                {
+                    resultado.Exitoso = false;
+                    resultado.Coincide = false;
+                    resultado.Mensaje = !string.IsNullOrEmpty(det.MensajeError)
+                        ? det.MensajeError
+                        : "❌ Rostro no identificado en el censo biométrico del batallón.";
+                }
+            }
+            catch (Exception ex)
+            {
+                resultado.Exitoso = false;
+                resultado.Mensaje = ex.Message;
+            }
+
+            return resultado;
         }
 
         public ValidacionBiometrica SincronizarYEntrenarConFotosPersonal(string rutaImagenes = null)
@@ -219,6 +295,51 @@ namespace ProyectoIndividual.Logica
             }
 
             return resultado;
+        }
+
+        public (bool exito, int guardadas, string mensaje) GuardarCapturasMultiples(string documento, IList<byte[]> listaImagenes)
+        {
+            try
+            {
+                ReconocimientoFacialD.CargarDependenciasNativas();
+                return datos.GuardarCapturasMultiples(documento, listaImagenes);
+            }
+            catch (Exception ex)
+            {
+                return (false, 0, "Error al enrolar capturas múltiples: " + ex.Message);
+            }
+        }
+
+        public bool PrecargarModelo()
+        {
+            try
+            {
+                return datos.PrecargarModeloEnMemoria();
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public DiagnosticoMotorBiometrico ObtenerDiagnosticoMotor()
+        {
+            try
+            {
+                return datos.ObtenerDiagnosticoMotor();
+            }
+            catch (Exception ex)
+            {
+                return new DiagnosticoMotorBiometrico
+                {
+                    DetalleEstado = "Error al obtener diagnóstico: " + ex.Message
+                };
+            }
+        }
+
+        public void InvalidarCache()
+        {
+            ReconocimientoFacialD.InvalidarCache();
         }
     }
 }

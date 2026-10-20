@@ -17,6 +17,8 @@ function getCamElements() {
         estadoCamara: document.getElementById('estadoCamara'),
         cameraPlaceholder: document.getElementById('cameraPlaceholder'),
         hfImagen: document.getElementById('hfImagenBase64') || document.querySelector('[id$="hfImagenBase64"]'),
+        hfImagenSegunda: document.getElementById('hfImagenBase64Segunda') || document.querySelector('[id$="hfImagenBase64Segunda"]'),
+        hfPruebaVidaScore: document.getElementById('hfPruebaVidaScore') || document.querySelector('[id$="hfPruebaVidaScore"]'),
         btnValidar: document.getElementById('btnValidarFacial') || document.querySelector('[id$="btnValidarFacial"]'),
         pnlBiometrico: document.getElementById('pnlBiometrico')
     };
@@ -272,7 +274,38 @@ function sonarTactico(tipo) {
     }
 }
 
-// ===== CAPTURAR Y DISPARAR VALIDACIÓN FACIAL INMEDIATA =====
+// ===== CAPTURAR UN FOTOGRAMA DEL VIDEO =====
+function obtenerFotogramaDataUrl() {
+    const el = getCamElements();
+    if (!stream || !stream.active || !el.video) return null;
+
+    try {
+        let canvas = el.canvas;
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'canvas';
+            canvas.style.display = 'none';
+            document.body.appendChild(canvas);
+        }
+
+        const w = (el.video.videoWidth && el.video.videoWidth > 0) ? el.video.videoWidth : 640;
+        const h = (el.video.videoHeight && el.video.videoHeight > 0) ? el.video.videoHeight : 480;
+
+        canvas.width = w;
+        canvas.height = h;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(el.video, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        return (dataUrl && dataUrl.length > 100) ? dataUrl : null;
+    } catch (err) {
+        console.error('Error al capturar frame:', err);
+        return null;
+    }
+}
+
+// ===== CAPTURAR Y DISPARAR VALIDACIÓN FACIAL CON PRUEBA DE VIDA (RÁFAGA 350ms) =====
 function capturarYValidarFacial() {
     const el = getCamElements();
 
@@ -290,13 +323,30 @@ function capturarYValidarFacial() {
         return;
     }
 
-    // Sonido de barrido militar
+    // Sonido táctico de escaneo inicial
     sonarTactico('scan');
 
-    // Tomar fotografía
-    const ok = capturarImagen();
+    // UI Militar: Modal de progreso táctico con Anti-Spoofing
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: '🛡️ Prueba de Vida Biométrica',
+            html: '<div style="font-family: monospace; font-size: 0.92rem; text-align: left; padding: 12px; background: rgba(0,255,200,0.05); border: 1px solid rgba(0,255,200,0.25); border-radius: 6px;">' +
+                  '<div id="hudPaso1" style="color: #00ffc8; margin-bottom: 8px;"><i class="bi bi-camera-fill me-1"></i> Fotograma 1/2: Capturado. Iniciando barrido temporal...</div>' +
+                  '<div id="hudPaso2" style="color: #ffd700;"><i class="bi bi-hourglass-split me-1"></i> Fotograma 2/2: Muestreo de micro-movimientos biológicos (350ms)...</div>' +
+                  '</div>',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            background: '#0a0e17',
+            color: '#ffffff',
+            willOpen: () => {
+                Swal.showLoading();
+            }
+        });
+    }
 
-    if (!ok) {
+    // 1. Fotograma 1 (t = 0ms)
+    const frame1 = obtenerFotogramaDataUrl();
+    if (!frame1) {
         if (typeof Swal !== 'undefined') {
             Swal.fire({
                 icon: 'error',
@@ -310,33 +360,54 @@ function capturarYValidarFacial() {
         return;
     }
 
-    // Si capturó exitosamente, disparar postback hacia btnValidarFacial
-    const btnVal = el.btnValidar;
-    if (btnVal) {
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Escaneando Biometría Facial...',
-                text: 'Analizando fotograma y cotejando con el censo biométrico de personal...',
-                allowOutsideClick: false,
-                showConfirmButton: false,
-                background: '#0a0e17',
-                color: '#ffffff',
-                willOpen: () => {
-                    Swal.showLoading();
-                }
-            });
+    // Mostrar de inmediato la foto en la snapshot
+    if (el.imgCaptura) {
+        el.imgCaptura.src = frame1;
+        el.imgCaptura.classList.add('has-image');
+        el.imgCaptura.style.borderColor = '#00ffc8';
+        el.imgCaptura.style.boxShadow = '0 0 14px rgba(0, 255, 200, 0.45)';
+    }
+
+    ultimaCapturaBase64 = frame1;
+    try {
+        sessionStorage.setItem('snapshotReciente', frame1);
+    } catch (e) { }
+
+    if (el.hfImagen) {
+        el.hfImagen.value = frame1;
+    }
+
+    // 2. Ráfaga biológica a los 350ms (intervalo fisiológico natural)
+    setTimeout(function () {
+        const frame2 = obtenerFotogramaDataUrl();
+        const currentEl = getCamElements();
+
+        if (frame2 && currentEl.hfImagenSegunda) {
+            currentEl.hfImagenSegunda.value = frame2;
         }
 
-        // Disparo tras breve retardo para asegurar que la miniatura se haya pintado en pantalla
-        setTimeout(function () {
-            btnVal.click();
-        }, 120);
-    } else {
-        console.error('❌ Botón btnValidarFacial no encontrado en el DOM');
-        if (typeof Swal !== 'undefined') {
-            Swal.close();
+        // Actualizar HUD
+        const hud2 = document.getElementById('hudPaso2');
+        if (hud2) {
+            hud2.innerHTML = '<i class="bi bi-shield-check me-1"></i> Fotograma 2/2: Ráfaga completada. Cotejando LBPH militar...';
+            hud2.style.color = '#00ffc8';
         }
-    }
+
+        sonarTactico('scan');
+
+        // 3. Disparar postback hacia btnValidarFacial
+        const btnVal = currentEl.btnValidar;
+        if (btnVal) {
+            setTimeout(function () {
+                btnVal.click();
+            }, 80);
+        } else {
+            console.error('❌ Botón btnValidarFacial no encontrado en el DOM');
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+            }
+        }
+    }, 350);
 }
 
 // ===== MANEJADOR TRAS COMPLETARSE UN ASYNC POSTBACK (UpdatePanel) =====
@@ -346,7 +417,7 @@ function onPostbackCompleto(sender, args) {
     // 1. Cerrar diálogo de carga de escaneo
     if (typeof Swal !== 'undefined' && Swal.isVisible()) {
         const title = Swal.getTitle();
-        if (title && title.textContent.includes('Escaneando')) {
+        if (title && (title.textContent.includes('Escaneando') || title.textContent.includes('Prueba de Vida'))) {
             Swal.close();
         }
     }

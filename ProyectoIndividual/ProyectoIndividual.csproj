@@ -224,7 +224,9 @@
     <Compile Include="Datos\RegistroVehiculosD.cs" />
     <Compile Include="Datos\ReportesD.cs" />
     <Compile Include="Datos\ReconocimientoFacialD.cs" />
+    <Compile Include="Datos\AuditoriaBiometricaD.cs" />
     <Compile Include="Datos\UsuariosD.cs" />
+    <Compile Include="Logica\AuditoriaBiometricaL.cs" />
     <Compile Include="Logica\ControlAccesoL.cs" />
     <Compile Include="Logica\ControlAccesoVehicularL.cs" />
     <Compile Include="Modelo\RegistroAccesoVehicular.cs" />
@@ -272,6 +274,7 @@
     <Compile Include="Modelo\UsuarioActividadDTO.cs" />
     <Compile Include="Modelo\ResultadoAccesoPersonal.cs" />
     <Compile Include="Modelo\AuditoriaBiometrica.cs" />
+    <Compile Include="Modelo\DiagnosticoMotorBiometrico.cs" />
     <Compile Include="Modelo\DatosGestion.cs" />
     <Compile Include="Modelo\DatosGraficos.cs" />
     <Compile Include="Modelo\EstadisticasReporte.cs" />
@@ -395,8 +398,17 @@
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
   </PropertyGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != '' And Exists('$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets')" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="CopyEmguCVNativeRuntime" AfterTargets="Build">
+    <ItemGroup>
+      <EmguCVNativeX64 Include="$(MSBuildProjectDirectory)\..\packages\Emgu.CV.runtime.windows.4.13.0.5924\runtimes\win-x64\native\*.*" />
+      <EmguCVNativeX86 Include="$(MSBuildProjectDirectory)\..\packages\Emgu.CV.runtime.windows.4.13.0.5924\runtimes\win-x86\native\*.*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutputPath)x64;$(OutputPath)x86" />
+    <Copy SourceFiles="@(EmguCVNativeX64)" DestinationFolder="$(OutputPath)x64" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(EmguCVNativeX86)" DestinationFolder="$(OutputPath)x86" SkipUnchangedFiles="true" />
+  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

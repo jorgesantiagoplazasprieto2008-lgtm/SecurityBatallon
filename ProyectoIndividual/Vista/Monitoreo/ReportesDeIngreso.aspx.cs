@@ -14,11 +14,14 @@ namespace ProyectoIndividual.Vista.Monitoreo
     public partial class ReportesDeIngreso : System.Web.UI.Page
     {
         private readonly ReportesL reportesL = new ReportesL();
+        private readonly AuditoriaBiometricaL auditoriaBiometricaL = new AuditoriaBiometricaL();
+        private readonly ReconocimientoFacialL reconocimientoFacialL = new ReconocimientoFacialL();
 
         // Variables para tabs
         private const string TAB_ACCESOS = "accesos";
         private const string TAB_PERSONAL = "personal";
         private const string TAB_VEHICULOS = "vehiculos";
+        private const string TAB_BIOMETRIA = "biometria";
         private string TabActual = TAB_ACCESOS;
 
         protected void Page_Load(object sender, EventArgs e)
@@ -29,6 +32,9 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 txtFechaInicio.Text = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
                 txtFechaFin.Text = DateTime.Now.ToString("yyyy-MM-dd");
 
+                txtFechaInicioBio.Text = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+                txtFechaFinBio.Text = DateTime.Now.ToString("yyyy-MM-dd");
+
                 // Mostrar tab de accesos por defecto
                 TabActual = TAB_ACCESOS;
                 MostrarTab(TabActual);
@@ -36,6 +42,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 CargarReportes();
                 CargarPersonalRegistrado();
                 CargarVehiculosRegistrados();
+                CargarDiagnosticoMotor();
 
                 RegistrarScriptsGraficos();
             }
@@ -334,6 +341,13 @@ namespace ProyectoIndividual.Vista.Monitoreo
             CargarVehiculosRegistrados();
         }
 
+        protected void btnTabBiometria_Click(object sender, EventArgs e)
+        {
+            TabActual = TAB_BIOMETRIA;
+            MostrarTab(TabActual);
+            CargarAuditoriaBiometrica();
+        }
+
         private void MostrarTab(string tab)
         {
             // Ocultar todos los tabs usando JavaScript
@@ -364,9 +378,292 @@ namespace ProyectoIndividual.Vista.Monitoreo
                     script += "document.getElementById('tabVehiculos').classList.add('active');";
                     script += "document.querySelector('.btn-military-tab:nth-child(3)').classList.add('active');";
                     break;
+                case TAB_BIOMETRIA:
+                    script += "document.getElementById('tabBiometria').classList.add('active');";
+                    script += "document.querySelector('.btn-military-tab:nth-child(4)').classList.add('active');";
+                    break;
             }
 
             ScriptManager.RegisterStartupScript(this, GetType(), "MostrarTab", script, true);
+        }
+
+        // ============================================
+        // CARGAR AUDITORÍA FORENSE BIOMÉTRICA (TAB 4)
+        // ============================================
+        private void CargarAuditoriaBiometrica()
+        {
+            try
+            {
+                DateTime? fechaInicio = null;
+                DateTime? fechaFin = null;
+
+                if (!string.IsNullOrEmpty(txtFechaInicioBio.Text))
+                    fechaInicio = DateTime.Parse(txtFechaInicioBio.Text);
+
+                if (!string.IsNullOrEmpty(txtFechaFinBio.Text))
+                    fechaFin = DateTime.Parse(txtFechaFinBio.Text).AddDays(1).AddSeconds(-1);
+
+                string resultadoFiltro = ddlResultadoBio.SelectedValue;
+                string docFiltro = txtFiltroDocBio.Text.Trim();
+
+                // Cargar métricas tácticas forenses
+                var stats = auditoriaBiometricaL.ObtenerEstadisticas(fechaInicio);
+                lblBioTotal.Text = stats.totalEscaneos.ToString("N0");
+                lblBioExitosos.Text = stats.exitosos.ToString("N0");
+                lblBioSpoofing.Text = stats.spoofingBloqueados.ToString("N0");
+                lblBioDenegados.Text = stats.denegados.ToString("N0");
+
+                // Cargar listado forense
+                var lista = auditoriaBiometricaL.ConsultarAuditorias(fechaInicio, fechaFin, resultadoFiltro, docFiltro, 100);
+                gvAuditoriaBiometrica.DataSource = lista;
+                gvAuditoriaBiometrica.DataBind();
+
+                lblTotalBioRegistros.Text = lista.Count + " registros";
+
+                // Refrescar diagnóstico del motor LBPH
+                CargarDiagnosticoMotor();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error al cargar auditoría biométrica: " + ex.Message);
+                MostrarAlerta("error", "Error Forense", "No se pudo cargar la auditoría biométrica: " + ex.Message);
+            }
+        }
+
+        private void CargarDiagnosticoMotor()
+        {
+            try
+            {
+                var diag = reconocimientoFacialL.ObtenerDiagnosticoMotor();
+                lblMotorPersonalCount.Text = diag.TotalPersonalEnrolado.ToString("N0");
+                lblMotorMuestrasCount.Text = diag.TotalFotosMuestras.ToString("N0");
+                lblMotorTamano.Text = diag.TamanoFormateado;
+                lblMotorFecha.Text = diag.FechaUltimoEntrenamiento.HasValue
+                    ? diag.FechaUltimoEntrenamiento.Value.ToString("dd/MM/yyyy HH:mm")
+                    : "No compilado";
+
+                if (diag.ModeloCompilado)
+                {
+                    lblMotorEstadoBadge.Text = diag.CacheEnMemoriaActiva ? "ÓPTIMO (Caché Activa)" : "OPERACIONAL (En Disco)";
+                    lblMotorEstadoBadge.CssClass = diag.CacheEnMemoriaActiva ? "badge bg-success" : "badge bg-info";
+                }
+                else
+                {
+                    lblMotorEstadoBadge.Text = "REQUIERE_ENTRENAMIENTO";
+                    lblMotorEstadoBadge.CssClass = "badge bg-danger";
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error al cargar diagnóstico motor: " + ex.Message);
+            }
+        }
+
+        protected void btnSincronizarMotor_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var res = reconocimientoFacialL.SincronizarYEntrenarConFotosPersonal();
+                TabActual = TAB_BIOMETRIA;
+                MostrarTab(TabActual);
+                CargarAuditoriaBiometrica();
+
+                MostrarAlerta(res.Exitoso ? "success" : "warning", "Sincronización del Motor", res.Mensaje);
+            }
+            catch (Exception ex)
+            {
+                MostrarAlerta("error", "Error", "Error al sincronizar el motor: " + ex.Message);
+            }
+        }
+
+        protected void btnExportarBioExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                DateTime? fechaInicio = null;
+                DateTime? fechaFin = null;
+
+                if (!string.IsNullOrEmpty(txtFechaInicioBio.Text))
+                    fechaInicio = DateTime.Parse(txtFechaInicioBio.Text);
+
+                if (!string.IsNullOrEmpty(txtFechaFinBio.Text))
+                    fechaFin = DateTime.Parse(txtFechaFinBio.Text).AddDays(1).AddSeconds(-1);
+
+                string resultadoFiltro = ddlResultadoBio.SelectedValue;
+                string docFiltro = txtFiltroDocBio.Text.Trim();
+
+                var lista = auditoriaBiometricaL.ConsultarAuditorias(fechaInicio, fechaFin, resultadoFiltro, docFiltro, 1000);
+
+                if (lista == null || lista.Count == 0)
+                {
+                    MostrarAlerta("warning", "Sin Datos", "No existen registros biométricos forenses para el rango de fechas seleccionado.");
+                    return;
+                }
+
+                using (var workbook = new XLWorkbook())
+                {
+                    var ws = workbook.Worksheets.Add("Auditoria_Biometrica");
+
+                    // 1. Encabezado Oficial Militar
+                    ws.Cell(1, 1).Value = "FUERZAS MILITARES DE COLOMBIA - EJÉRCITO NACIONAL";
+                    ws.Cell(1, 1).Style.Font.Bold = true;
+                    ws.Cell(1, 1).Style.Font.FontSize = 14;
+                    ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    ws.Range(1, 1, 1, 13).Merge();
+
+                    ws.Cell(2, 1).Value = "BATALLÓN DE DRONES - ACTA PERICIAL DE AUDITORÍA FORENSE BIOMÉTRICA";
+                    ws.Cell(2, 1).Style.Font.Bold = true;
+                    ws.Cell(2, 1).Style.Font.FontSize = 12;
+                    ws.Cell(2, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    ws.Cell(2, 1).Style.Font.FontColor = XLColor.FromArgb(0, 100, 80);
+                    ws.Range(2, 1, 2, 13).Merge();
+
+                    // Metadatos
+                    string usuarioGenerador = Session["NombreUsuario"]?.ToString() ?? Session["Usuario"]?.ToString() ?? "Comando de Guardia";
+                    ws.Cell(3, 1).Value = $"Fecha de Emisión: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Oficial / Operador: {usuarioGenerador} | Clasificación: USO EXCLUSIVO SEGURIDAD MILITAR";
+                    ws.Cell(3, 1).Style.Font.Italic = true;
+                    ws.Cell(3, 1).Style.Font.FontSize = 9;
+                    ws.Range(3, 1, 3, 13).Merge();
+
+                    // Resumen KPI en Excel
+                    var stats = auditoriaBiometricaL.ObtenerEstadisticas(fechaInicio);
+                    ws.Cell(4, 1).Value = $"Métricas: Total Eventos: {stats.totalEscaneos} | Autorizados LBPH: {stats.exitosos} | Ataques Spoofing Bloqueados: {stats.spoofingBloqueados} | Denegados: {stats.denegados}";
+                    ws.Cell(4, 1).Style.Font.Bold = true;
+                    ws.Cell(4, 1).Style.Font.FontSize = 9;
+                    ws.Cell(4, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(240, 245, 245);
+                    ws.Range(4, 1, 4, 13).Merge();
+
+                    int startRow = 6;
+                    string[] headers = new string[]
+                    {
+                        "ID CUSTODIA", "FECHA / HORA", "DOC. EVALUADO", "PERSONAL IDENTIFICADO",
+                        "GRADO / UNIDAD", "RESULTADO", "MÉTODO", "CHI-SQUARE",
+                        "CONFIANZA %", "LIVENESS INDEX", "OPERADOR", "IP TERMINAL", "DETALLE FORENSE"
+                    };
+
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        var cell = ws.Cell(startRow, i + 1);
+                        cell.Value = headers[i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.FontSize = 9;
+                        cell.Style.Fill.BackgroundColor = XLColor.FromArgb(26, 37, 48); // Dark Navy militar
+                        cell.Style.Font.FontColor = XLColor.White;
+                        cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                        cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    }
+
+                    // Filas de Datos
+                    for (int i = 0; i < lista.Count; i++)
+                    {
+                        var ev = lista[i];
+                        int r = startRow + 1 + i;
+
+                        ws.Cell(r, 1).Value = $"BIO-{ev.Id:D5}";
+                        ws.Cell(r, 2).Value = ev.Fecha.ToString("dd/MM/yyyy HH:mm:ss");
+                        ws.Cell(r, 3).Value = ev.DocumentoEvaluado ?? "NO IDENTIFICADO";
+                        ws.Cell(r, 4).Value = ev.NombrePersonal ?? "---";
+                        ws.Cell(r, 5).Value = ev.GradoUnidadPersonal ?? "---";
+                        ws.Cell(r, 6).Value = ev.ResultadoValidacion;
+                        ws.Cell(r, 7).Value = ev.MetodoValidacion;
+                        ws.Cell(r, 8).Value = ev.DistanciaChi2.HasValue ? ev.DistanciaChi2.Value.ToString("F2") : "---";
+                        ws.Cell(r, 9).Value = ev.ConfianzaBiometrica.HasValue ? $"{ev.ConfianzaBiometrica.Value:F1}%" : "---";
+                        ws.Cell(r, 10).Value = $"{ev.IndiceVida:F2}%";
+                        ws.Cell(r, 11).Value = ev.NombreOperador ?? "Sistema Automático";
+                        ws.Cell(r, 12).Value = ev.IpTerminal ?? "---";
+                        ws.Cell(r, 13).Value = ev.Observaciones ?? ev.DetallePruebaVida ?? "---";
+
+                        // Formato de resultado
+                        var resCell = ws.Cell(r, 6);
+                        if (ev.ResultadoValidacion == "EXITOSO")
+                        {
+                            resCell.Style.Fill.BackgroundColor = XLColor.FromArgb(212, 237, 218); // Verde suave
+                            resCell.Style.Font.FontColor = XLColor.FromArgb(21, 87, 36);
+                        }
+                        else if (ev.ResultadoValidacion == "SPOOFING_RECHAZADO")
+                        {
+                            resCell.Style.Fill.BackgroundColor = XLColor.FromArgb(248, 215, 218); // Rojo alerta
+                            resCell.Style.Font.FontColor = XLColor.FromArgb(114, 28, 36);
+                            resCell.Style.Font.Bold = true;
+                        }
+                        else if (ev.ResultadoValidacion == "NO_COINCIDE")
+                        {
+                            resCell.Style.Fill.BackgroundColor = XLColor.FromArgb(255, 243, 205); // Amarillo / Naranja
+                            resCell.Style.Font.FontColor = XLColor.FromArgb(133, 100, 4);
+                        }
+
+                        // Bordes
+                        for (int col = 1; col <= headers.Length; col++)
+                        {
+                            ws.Cell(r, col).Style.Border.OutsideBorder = XLBorderStyleValues.Hair;
+                            ws.Cell(r, col).Style.Font.FontSize = 9;
+                        }
+                    }
+
+                    ws.Columns().AdjustToContents();
+                    ws.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+
+                    using (var ms = new MemoryStream())
+                    {
+                        workbook.SaveAs(ms);
+                        byte[] bytes = ms.ToArray();
+
+                        Response.Clear();
+                        Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                        Response.AddHeader("Content-Disposition", $"attachment; filename=Informe_Pericial_Biometrico_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+                        Response.BinaryWrite(bytes);
+                        Response.End();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MostrarAlerta("error", "Error", "Error al generar informe forense: " + ex.Message);
+            }
+        }
+
+        protected void btnFiltrarBio_Click(object sender, EventArgs e)
+        {
+            TabActual = TAB_BIOMETRIA;
+            MostrarTab(TabActual);
+            CargarAuditoriaBiometrica();
+        }
+
+        protected void btnLimpiarBio_Click(object sender, EventArgs e)
+        {
+            txtFechaInicioBio.Text = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+            txtFechaFinBio.Text = DateTime.Now.ToString("yyyy-MM-dd");
+            ddlResultadoBio.SelectedValue = "TODOS";
+            txtFiltroDocBio.Text = "";
+
+            TabActual = TAB_BIOMETRIA;
+            MostrarTab(TabActual);
+            CargarAuditoriaBiometrica();
+        }
+
+        protected void gvAuditoriaBiometrica_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            gvAuditoriaBiometrica.PageIndex = e.NewPageIndex;
+            TabActual = TAB_BIOMETRIA;
+            MostrarTab(TabActual);
+            CargarAuditoriaBiometrica();
+        }
+
+        protected string FormatearBadgeResultado(string resultado, bool vidaSuperada)
+        {
+            switch (resultado)
+            {
+                case "EXITOSO":
+                    return "<span class='badge' style='background: rgba(0, 255, 200, 0.15); color: #00ffc8; border: 1px solid rgba(0, 255, 200, 0.3);'><i class='fa-solid fa-shield-check me-1'></i> AUTORIZADO</span>";
+                case "SPOOFING_RECHAZADO":
+                    return "<span class='badge' style='background: rgba(255, 77, 77, 0.25); color: #ff4d4d; border: 1px solid rgba(255, 77, 77, 0.5); font-weight: 700;'><i class='fa-solid fa-shield-slash me-1'></i> SUPLANTACIÓN BLOQUEADA</span>";
+                case "NO_COINCIDE":
+                    return "<span class='badge' style='background: rgba(255, 215, 0, 0.15); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.3);'><i class='fa-solid fa-triangle-exclamation me-1'></i> NO COINCIDE</span>";
+                case "CALIDAD_INSUFICIENTE":
+                    return "<span class='badge' style='background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);'><i class='fa-solid fa-video-slash me-1'></i> CALIDAD BAJA</span>";
+                default:
+                    return "<span class='badge bg-secondary'>" + resultado + "</span>";
+            }
         }
 
         // ============================================

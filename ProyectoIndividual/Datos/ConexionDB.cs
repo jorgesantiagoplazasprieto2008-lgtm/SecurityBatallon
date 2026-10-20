@@ -11,7 +11,7 @@ namespace ProyectoIndividual.Datos
     public class ConexionDB
     {
         private static string cadena = ConfigurationManager.ConnectionStrings["ConexionDB"]?.ConnectionString 
-            ?? "Data Source=DESKTOP-15S3QIL\\SQLEXPRESS;Initial Catalog=dbControlAccesoBatallon;Integrated Security=True;Encrypt=False";
+            ?? "Data Source=.\\SQLEXPRESS;Initial Catalog=dbControlAccesoBatallon;Integrated Security=True;Encrypt=False";
 
         public static void ConfigurarCadena(string nuevaCadena)
         {

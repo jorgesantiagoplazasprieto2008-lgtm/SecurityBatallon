@@ -464,3 +464,111 @@
     white-space: nowrap;
 }
 
+/* ===== ESTILOS ASISTENTE DE ENROLAMIENTO MULTI-ÁNGULO ===== */
+.enrol-mode-badge {
+    background: rgba(0, 255, 200, 0.1);
+    color: #00ffc8;
+    border: 1px solid rgba(0, 255, 200, 0.2);
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 3px 10px;
+}
+
+.enrol-steps-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+.enrol-step-item {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 6px 3px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.enrol-step-item.active {
+    background: rgba(0, 255, 200, 0.15);
+    border-color: #00ffc8;
+    color: #00ffc8;
+    font-weight: 700;
+    box-shadow: 0 0 10px rgba(0, 255, 200, 0.2);
+}
+
+.enrol-step-item.completed {
+    background: rgba(40, 167, 69, 0.2);
+    border-color: #28a745;
+    color: #51cf66;
+}
+
+.enrol-step-banner {
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(0, 255, 200, 0.3);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    color: #00ffc8;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.enrol-thumbs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.enrol-thumb-card {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.enrol-thumb-card.active {
+    border-color: #00ffc8;
+    box-shadow: 0 0 8px rgba(0, 255, 200, 0.3);
+}
+
+.enrol-thumb-card.captured {
+    border-color: #28a745;
+}
+
+.enrol-thumb-card img {
+    width: 100%;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #111;
+}
+
+.enrol-thumb-label {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 4px;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
