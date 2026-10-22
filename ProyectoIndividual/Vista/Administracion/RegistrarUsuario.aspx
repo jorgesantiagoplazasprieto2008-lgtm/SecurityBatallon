@@ -159,6 +159,39 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        @media (max-width: 768px) {
+            .form-user-container {
+                padding: 0;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 18px 20px;
+                gap: 14px;
+            }
+
+            .panel-header .btn-military {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-section {
+                padding: 20px 16px;
+            }
+
+            .user-form-actions {
+                flex-direction: column;
+                width: 100%;
+                gap: 10px !important;
+            }
+
+            .user-form-actions .btn-military {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </asp:Content>
 
@@ -266,7 +299,7 @@
                 </div>
 
                 <!-- BOTONES DE ACCIÓN -->
-                <div class="d-flex justify-content-end gap-3 pt-3 border-top border-secondary border-opacity-25">
+                <div class="user-form-actions d-flex justify-content-end gap-3 pt-3 border-top border-secondary border-opacity-25">
                     <a runat="server" href="~/Vista/Administracion/GestionUsuarios.aspx" class="btn-military btn-military-secondary">
                         <i class="bi bi-x-circle"></i> Cancelar
                     </a>

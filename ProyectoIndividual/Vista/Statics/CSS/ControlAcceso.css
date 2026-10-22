@@ -342,10 +342,15 @@
     font-weight: 700;
     padding: 12px 30px;
     border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.85rem;
+    text-decoration: none;
+    cursor: pointer;
 }
 
     .btn-military-primary:hover {
@@ -365,10 +370,15 @@
     font-weight: 600;
     padding: 10px 25px;
     border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
 }
 
     .btn-military-outline:hover {
@@ -389,10 +399,15 @@
     font-weight: 700;
     padding: 10px 25px;
     border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
 }
 
     .btn-military-danger:hover {
@@ -692,9 +707,25 @@
     .btn-military-primary,
     .btn-military-outline,
     .btn-military-danger {
-        width: 100%;
         justify-content: center;
-        margin-bottom: 5px;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .d-flex.gap-2 {
+        flex-wrap: wrap;
+    }
+
+    .d-flex.gap-2 > .btn-military-primary,
+    .d-flex.gap-2 > .btn-military-outline,
+    .d-flex.gap-2 > .btn-military-danger {
+        flex: 1 1 auto;
+        min-width: 110px;
+    }
+
+    .method-tab-btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
     }
 
     .camera-container {

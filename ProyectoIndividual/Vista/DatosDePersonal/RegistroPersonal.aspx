@@ -69,6 +69,19 @@
                                     <span id="enrolStepText">Paso 1/3: Mire de frente al sensor óptico</span>
                                 </div>
 
+                                <!-- Selector de Cámara (Integrada / USB) -->
+                                <div class="camera-device-bar d-flex align-items-center justify-content-between gap-2 mb-2 p-1 px-2 rounded" style="background: rgba(10, 14, 23, 0.7); border: 1px solid rgba(0, 255, 200, 0.25);">
+                                    <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 180px;">
+                                        <i class="bi bi-camera-video text-info"></i>
+                                        <select id="cboDispositivosCamaraRegistro" class="form-select form-select-sm" style="background: rgba(15, 23, 42, 0.95); color: #ffffff; border-color: rgba(0, 255, 200, 0.3); font-size: 0.8rem;" onchange="cambiarDispositivoCamaraRegistro(this.value)">
+                                            <option value="">🔍 Detectando cámaras (Integrada / USB)...</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.75rem; white-space: nowrap;" onclick="listarDispositivosCamaraRegistro(true)" title="Refrescar lista de cámaras">
+                                        <i class="bi bi-arrow-repeat"></i> USB
+                                    </button>
+                                </div>
+
                                 <div class="camera-stream-wrapper position-relative mb-2">
                                     <video id="videoWebcam" autoplay playsinline class="w-100 rounded border d-none" style="max-height: 220px; object-fit: cover; background: #000; border-color: #00ffc8 !important;"></video>
                                     <div id="cameraReticle" class="camera-reticle d-none">
@@ -356,6 +369,67 @@
             3: null  // Perfil Der
         };
         let audioCtx = null;
+        let selectedDeviceIdRegistro = localStorage.getItem('batallon_preferred_camera_id') || '';
+
+        async function listarDispositivosCamaraRegistro(notificar = false) {
+            const cbo = document.getElementById('cboDispositivosCamaraRegistro');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                if (cbo) cbo.innerHTML = '<option value="">WebRTC no compatible</option>';
+                return;
+            }
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(d => d.kind === 'videoinput');
+                if (!cbo) return;
+                cbo.innerHTML = '';
+                if (videoDevices.length === 0) {
+                    cbo.innerHTML = '<option value="">⚠️ No se detectaron cámaras</option>';
+                    return;
+                }
+                let encontrada = false;
+                videoDevices.forEach((device, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = device.deviceId;
+                    const l = (device.label || '').toLowerCase();
+                    let prefix = '🎥 ';
+                    if (l.includes('usb') || l.includes('external') || l.includes('droidcam') || l.includes('obs') || l.includes('logitech') || l.includes('c92')) prefix = '📷 USB: ';
+                    else if (l.includes('integrated') || l.includes('integrada') || l.includes('built-in') || l.includes('front') || l.includes('internal')) prefix = '💻 Integrada: ';
+                    opt.textContent = prefix + (device.label || `Cámara ${index + 1}`);
+                    if (device.deviceId === selectedDeviceIdRegistro) {
+                        opt.selected = true;
+                        encontrada = true;
+                    }
+                    cbo.appendChild(opt);
+                });
+                if (!encontrada && videoDevices.length > 0) {
+                    selectedDeviceIdRegistro = videoDevices[0].deviceId;
+                    cbo.value = selectedDeviceIdRegistro;
+                }
+                if (notificar && typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 2000,
+                        background: '#0a0e17',
+                        color: '#ffffff',
+                        icon: 'info',
+                        title: `Detectadas ${videoDevices.length} cámara(s)`
+                    });
+                }
+            } catch (e) {
+                console.error('Error listando cámaras en registro:', e);
+            }
+        }
+
+        function cambiarDispositivoCamaraRegistro(deviceId) {
+            if (!deviceId) return;
+            selectedDeviceIdRegistro = deviceId;
+            localStorage.setItem('batallon_preferred_camera_id', deviceId);
+            if (streamCamara) {
+                iniciarCamara();
+            }
+        }
 
         function emitirBeep(frecuencia = 880, duracionMs = 120) {
             try {
@@ -443,14 +517,41 @@
             try {
                 if (textoEstado) textoEstado.innerText = 'Conectando al sensor óptico...';
 
+                // Detener stream previo si existiera
+                if (streamCamara) {
+                    try {
+                        streamCamara.getTracks().forEach(t => t.stop());
+                    } catch (e) { }
+                    streamCamara = null;
+                }
+
+                const videoConstraints = {
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                };
+
+                if (selectedDeviceIdRegistro) {
+                    videoConstraints.deviceId = { exact: selectedDeviceIdRegistro };
+                } else {
+                    videoConstraints.facingMode = 'user';
+                }
+
                 streamCamara = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        width: { ideal: 640 },
-                        height: { ideal: 480 },
-                        facingMode: 'user'
-                    },
+                    video: videoConstraints,
                     audio: false
                 });
+
+                const videoTrack = streamCamara.getVideoTracks()[0];
+                if (videoTrack) {
+                    const settings = videoTrack.getSettings ? videoTrack.getSettings() : null;
+                    if (settings && settings.deviceId) {
+                        selectedDeviceIdRegistro = settings.deviceId;
+                        localStorage.setItem('batallon_preferred_camera_id', selectedDeviceIdRegistro);
+                    }
+                }
+
+                // Refrescar nombres reales una vez concedido permiso
+                listarDispositivosCamaraRegistro(false);
 
                 if (video) {
                     video.srcObject = streamCamara;
@@ -527,14 +628,26 @@
             const canvas = document.getElementById('canvasCaptura');
             if (!video || !streamCamara) return null;
 
-            const w = video.videoWidth || 640;
-            const h = video.videoHeight || 480;
+            let w = video.videoWidth || 640;
+            let h = video.videoHeight || 480;
+
+            const maxDim = 800;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+
             canvas.width = w;
             canvas.height = h;
 
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0, w, h);
-            return canvas.toDataURL('image/jpeg', 0.92);
+            return canvas.toDataURL('image/jpeg', 0.90);
         }
 
         function capturarPasoActual() {
@@ -714,6 +827,16 @@
             if (hfFoto && hfFoto.value && hfFoto.value.startsWith('data:image')) {
                 if (imgPreview) imgPreview.src = hfFoto.value;
                 if (badge) badge.classList.remove('d-none');
+            }
+
+            // Listar cámaras disponibles (Integrada / USB)
+            listarDispositivosCamaraRegistro(false);
+
+            // Escuchar cambios en caliente de cámaras USB
+            if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+                navigator.mediaDevices.addEventListener('devicechange', function () {
+                    listarDispositivosCamaraRegistro(true);
+                });
             }
         });
 

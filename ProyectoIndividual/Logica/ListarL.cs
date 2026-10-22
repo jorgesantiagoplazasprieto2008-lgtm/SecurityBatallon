@@ -1,10 +1,9 @@
-﻿using ProyectoIndividual.Datos;
+using ProyectoIndividual.Datos;
 using ProyectoIndividual.Modelo;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Security.RightsManagement;
 using System.Web;
 
 

@@ -442,3 +442,69 @@ body {
         padding: 15px;
     }
 }
+
+@media (max-width: 768px) {
+    .content-area {
+        padding: 10px !important;
+    }
+
+    .content-card {
+        padding: 18px !important;
+        border-radius: 18px !important;
+        min-height: auto !important;
+    }
+
+    .access-header {
+        padding: 14px 18px !important;
+    }
+
+    .access-header h4 {
+        font-size: 1.05rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .sidebar-toggle-military {
+        padding: 6px 10px;
+    }
+
+    .sidebar-toggle-military .shield-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 1.1rem;
+    }
+
+    .top-navbar {
+        padding: 10px 14px;
+    }
+
+    .navbar-actions {
+        gap: 8px;
+    }
+
+    .user-badge {
+        max-width: 170px;
+        font-size: 0.75rem !important;
+        padding: 6px 12px !important;
+    }
+
+    .user-badge span, .user-badge label {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .btn-logout {
+        font-size: 0.75rem !important;
+        padding: 6px 12px !important;
+        white-space: nowrap;
+    }
+
+    .content-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+    }
+}

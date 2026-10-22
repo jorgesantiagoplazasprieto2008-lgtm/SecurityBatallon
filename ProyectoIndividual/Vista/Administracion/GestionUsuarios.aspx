@@ -246,6 +246,7 @@
 
         .table-military {
             width: 100%;
+            min-width: 720px;
             margin-bottom: 0;
             color: #ffffff;
             border-collapse: collapse;
@@ -268,6 +269,14 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             font-size: 0.9rem;
             vertical-align: middle;
+        }
+
+        .table-military td .btn,
+        .table-military td .btn-military {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .table-military tr:hover td {
@@ -329,6 +338,80 @@
         .modal-military-footer {
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             padding: 16px 24px;
+        }
+
+        /* ===== MEDIA QUERIES RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .panel-header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 18px 20px;
+                gap: 14px;
+            }
+
+            .panel-header #btnAbrirModalNuevo {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .military-tabs {
+                padding: 0 10px;
+                gap: 6px;
+            }
+
+            .military-tab-btn {
+                flex-shrink: 0;
+                padding: 12px 16px;
+                font-size: 0.88rem;
+            }
+
+            .tab-content-section {
+                padding: 16px 14px;
+            }
+
+            .filter-toolbar {
+                padding: 14px 16px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .filter-toolbar > div {
+                width: 100% !important;
+                min-width: 100% !important;
+            }
+
+            .filter-toolbar > div:last-child {
+                display: flex;
+                gap: 10px;
+            }
+
+            .filter-toolbar .btn-military {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .panel-title h2 {
+                font-size: 1.25rem;
+            }
+
+            .modal-military-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .modal-military-footer .btn,
+            .modal-military-footer .btn-military {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
 </asp:Content>

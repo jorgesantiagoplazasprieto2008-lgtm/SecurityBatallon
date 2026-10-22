@@ -540,6 +540,92 @@
             flex-wrap: wrap;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
+
+        /* ===== RESPONSIVE Y VISIBILIDAD DE BOTONES ===== */
+        .btn-military-primary,
+        .btn-military-outline,
+        .btn-military-tab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-container table {
+            min-width: 650px;
+        }
+
+        @media (max-width: 992px) {
+            .nav-tabs-military {
+                padding: 0 15px 15px 15px;
+                gap: 8px;
+            }
+
+            .btn-military-tab {
+                flex: 1 1 auto;
+                text-align: center;
+                padding: 10px 16px;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .access-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 16px 20px;
+            }
+
+            .nav-tabs-military {
+                flex-direction: column;
+            }
+
+            .btn-military-tab {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .filtros-panel .d-flex {
+                width: 100%;
+            }
+
+            .filtros-panel .btn-military-primary,
+            .filtros-panel .btn-military-outline {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+
+            .access-card .d-flex.gap-3.flex-wrap .btn {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .access-header h4 {
+                font-size: 1.1rem;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.8rem;
+            }
+
+            .stat-card .stat-icon {
+                font-size: 1.8rem;
+            }
+        }
     </style>
 </asp:Content>
 

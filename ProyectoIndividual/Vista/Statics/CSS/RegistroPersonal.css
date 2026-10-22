@@ -155,11 +155,16 @@
     font-weight: 700;
     padding: 14px 35px;
     border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 2px;
     font-size: 0.9rem;
     box-shadow: 0 5px 25px rgba(0, 255, 200, 0.2);
+    text-decoration: none;
+    cursor: pointer;
 }
 
     .btn-military:hover {
@@ -179,10 +184,15 @@
     font-weight: 600;
     padding: 10px 25px;
     border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
 }
 
     .btn-military-outline:hover {
@@ -195,6 +205,27 @@
     .btn-military-outline i {
         margin-right: 8px;
     }
+
+/* Botones en Grupo de Modo de Captura */
+#btnGroupModoFoto.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-radius: 12px;
+}
+
+#btnGroupModoFoto .btn {
+    flex: 1 1 auto;
+    border-radius: 8px !important;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+#seccionCamaraWeb .btn {
+    white-space: nowrap;
+}
 
 /* Alertas */
 .custom-alert {
@@ -294,14 +325,14 @@
         padding: 10px 15px !important;
     }
 
-    .btn-military {
+    .btn-military:not(#btnGroupModoFoto .btn) {
         width: 100%;
         justify-content: center;
         padding: 12px;
         font-size: 0.85rem;
     }
 
-    .btn-military-outline {
+    .btn-military-outline:not(#btnGroupModoFoto .btn) {
         width: 100%;
         justify-content: center;
         padding: 10px;
@@ -316,6 +347,29 @@
 }
 
 @media (max-width: 576px) {
+    #btnGroupModoFoto.btn-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    #btnGroupModoFoto .btn {
+        width: 100% !important;
+        border-radius: 8px !important;
+        margin-bottom: 4px;
+    }
+
+    .enrol-steps-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .enrol-step-item {
+        font-size: 0.65rem;
+        padding: 5px 2px;
+    }
+
     .access-header h4 {
         font-size: 0.85rem;
     }

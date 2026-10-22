@@ -119,6 +119,33 @@
                                                 <!-- PANEL BIOMÉTRICO (CÁMARA HUD TÁCTICA) -->
                                                 <asp:Panel ID="pnlBiometrico" runat="server" ClientIDMode="Static">
                                                     
+                                                    <!-- SELECTOR DE FUENTE DE CÁMARA (INTEGRADA vs USB) -->
+                                                    <div class="camera-device-selector mb-3 p-2 rounded" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 255, 200, 0.25); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                                            <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 240px;">
+                                                                <i class="bi bi-camera-video-fill" style="color: #00ffc8; font-size: 1.15rem;"></i>
+                                                                <div style="flex: 1;">
+                                                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                                                        <label for="cboDispositivosCamara" class="small fw-bold text-light m-0">
+                                                                            Sensor Óptico:
+                                                                        </label>
+                                                                        <span id="badgeTipoCamara" class="badge" style="background: rgba(0, 255, 200, 0.15); color: #00ffc8; border: 1px solid rgba(0, 255, 200, 0.3); font-size: 0.72rem;">
+                                                                            Auto
+                                                                        </span>
+                                                                    </div>
+                                                                    <select id="cboDispositivosCamara" class="form-select form-select-sm form-select-military" style="background: rgba(10, 14, 23, 0.95); color: #ffffff; border-color: rgba(0, 255, 200, 0.35); font-size: 0.85rem;" onchange="cambiarDispositivoCamara(this.value)">
+                                                                        <option value="">🔍 Detectando cámaras (Integrada / USB)...</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <button type="button" class="btn btn-sm btn-military-outline" style="white-space: nowrap; font-size: 0.82rem; padding: 6px 12px;" onclick="listarDispositivosCamara(true)" title="Volver a buscar cámaras conectadas por USB">
+                                                                    <i class="bi bi-arrow-repeat"></i> Detectar USB
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
                                                     <!-- VISOR HUD DE CÁMARA MILITAR -->
                                                     <div class="hud-camera-container mb-3" id="cameraBox">
                                                         <!-- Esquinas HUD -->
@@ -294,6 +321,14 @@
                                                     <div id="divAlertValidacion" runat="server" class="alert-military alert-military-success mt-3">
                                                         <i id="iconAlertValidacion" runat="server" class="bi bi-check-circle-fill me-2"></i>
                                                         <asp:Label ID="lblMensajeValidacion" runat="server" />
+                                                    </div>
+                                                    <div class="mt-3 text-center">
+                                                        <asp:LinkButton ID="btnNuevoEscaneo" runat="server"
+                                                            CssClass="btn btn-sm btn-military-outline w-100"
+                                                            OnClick="btnReconocimientoFacial_Click"
+                                                            CausesValidation="false">
+                                                            <i class="bi bi-arrow-repeat me-1"></i> Realizar Nueva Validación / Escaneo Facial
+                                                        </asp:LinkButton>
                                                     </div>
                                                 </asp:Panel>
 
@@ -491,6 +526,7 @@
                                 <asp:AsyncPostBackTrigger ControlID="btnSincronizarFotos" EventName="Click" />
                                 <asp:AsyncPostBackTrigger ControlID="btnConfirmarPaso2Visitante" EventName="Click" />
                                 <asp:AsyncPostBackTrigger ControlID="btnCancelarPaso2" EventName="Click" />
+                                <asp:AsyncPostBackTrigger ControlID="btnNuevoEscaneo" EventName="Click" />
                             </Triggers>
                         </asp:UpdatePanel>
 

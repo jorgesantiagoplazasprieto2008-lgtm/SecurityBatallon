@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using ProyectoIndividual.Modelo;
 using System;
@@ -7,7 +7,6 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Web;
-using System.Windows.Media.Animation;
 
 namespace ProyectoIndividual.Datos
 {

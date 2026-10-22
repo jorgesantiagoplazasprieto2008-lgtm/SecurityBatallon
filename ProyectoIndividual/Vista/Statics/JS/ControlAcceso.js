@@ -6,6 +6,113 @@
 // ===== VARIABLES GLOBALES =====
 let stream = null;
 let ultimaCapturaBase64 = null;
+let selectedCameraDeviceId = localStorage.getItem('batallon_preferred_camera_id') || '';
+
+// ===== CLASIFICAR Y GESTIONAR TIPO DE CÁMARA (INTEGRADA vs USB) =====
+function clasificarTipoCamara(label) {
+    const l = (label || '').toLowerCase();
+    if (l.includes('usb') || l.includes('external') || l.includes('droidcam') || l.includes('obs') || l.includes('c92') || l.includes('logitech') || l.includes('brio')) {
+        return { tipo: 'USB / Externa', icono: '📷', badge: 'Externa (USB)' };
+    }
+    if (l.includes('integrated') || l.includes('integrada') || l.includes('built-in') || l.includes('internal') || l.includes('front') || l.includes('facetime')) {
+        return { tipo: 'Integrada', icono: '💻', badge: 'Integrada (Laptop)' };
+    }
+    return { tipo: 'Sensor', icono: '🎥', badge: 'Sensor Óptico' };
+}
+
+function actualizarBadgeCamara(label) {
+    const badge = document.getElementById('badgeTipoCamara');
+    if (!badge) return;
+    const info = clasificarTipoCamara(label);
+    badge.textContent = info.badge;
+    if (info.tipo.includes('USB')) {
+        badge.style.background = 'rgba(56, 189, 248, 0.2)';
+        badge.style.color = '#38bdf8';
+        badge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+    } else {
+        badge.style.background = 'rgba(0, 255, 200, 0.15)';
+        badge.style.color = '#00ffc8';
+        badge.style.borderColor = 'rgba(0, 255, 200, 0.3)';
+    }
+}
+
+async function listarDispositivosCamara(notificar = false) {
+    const cbo = document.getElementById('cboDispositivosCamara');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        if (cbo) cbo.innerHTML = '<option value="">WebRTC no compatible</option>';
+        return;
+    }
+
+    try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevices = devices.filter(d => d.kind === 'videoinput');
+
+        if (!cbo) return;
+        cbo.innerHTML = '';
+
+        if (videoDevices.length === 0) {
+            cbo.innerHTML = '<option value="">⚠️ No se detectaron cámaras</option>';
+            actualizarBadgeCamara('');
+            return;
+        }
+
+        let encontradaPrevia = false;
+        videoDevices.forEach((device, index) => {
+            const opt = document.createElement('option');
+            opt.value = device.deviceId;
+
+            const clasif = clasificarTipoCamara(device.label);
+            const nombre = device.label || `Cámara ${index + 1}`;
+            opt.textContent = `${clasif.icono} ${nombre}`;
+            opt.dataset.label = device.label || '';
+
+            if (device.deviceId === selectedCameraDeviceId) {
+                opt.selected = true;
+                encontradaPrevia = true;
+                actualizarBadgeCamara(device.label);
+            }
+            cbo.appendChild(opt);
+        });
+
+        if (!encontradaPrevia && videoDevices.length > 0) {
+            selectedCameraDeviceId = videoDevices[0].deviceId;
+            cbo.value = selectedCameraDeviceId;
+            actualizarBadgeCamara(videoDevices[0].label);
+        }
+
+        if (notificar && typeof Swal !== 'undefined') {
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2500,
+                background: '#0d131f',
+                color: '#ffffff'
+            });
+            Toast.fire({
+                icon: 'info',
+                title: `Detectadas ${videoDevices.length} cámara(s) conectadas`
+            });
+        }
+    } catch (err) {
+        console.error('Error enumerando dispositivos de video:', err);
+    }
+}
+
+function cambiarDispositivoCamara(deviceId) {
+    if (!deviceId) return;
+    selectedCameraDeviceId = deviceId;
+    localStorage.setItem('batallon_preferred_camera_id', deviceId);
+
+    const cbo = document.getElementById('cboDispositivosCamara');
+    if (cbo && cbo.selectedOptions.length > 0) {
+        actualizarBadgeCamara(cbo.selectedOptions[0].dataset.label || cbo.selectedOptions[0].textContent);
+    }
+
+    if (stream && stream.active) {
+        iniciarCamara();
+    }
+}
 
 // ===== OBTENCIÓN DINÁMICA DE ELEMENTOS DEL DOM =====
 // Evita referencias desactualizadas tras ciclos de UpdatePanel
@@ -16,6 +123,7 @@ function getCamElements() {
         imgCaptura: document.getElementById('imgCaptura'),
         estadoCamara: document.getElementById('estadoCamara'),
         cameraPlaceholder: document.getElementById('cameraPlaceholder'),
+        cboCamaras: document.getElementById('cboDispositivosCamara'),
         hfImagen: document.getElementById('hfImagenBase64') || document.querySelector('[id$="hfImagenBase64"]'),
         hfImagenSegunda: document.getElementById('hfImagenBase64Segunda') || document.querySelector('[id$="hfImagenBase64Segunda"]'),
         hfPruebaVidaScore: document.getElementById('hfPruebaVidaScore') || document.querySelector('[id$="hfPruebaVidaScore"]'),
@@ -59,17 +167,36 @@ function iniciarCamara() {
         } catch (e) { }
     }
 
+    const videoConstraints = {
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+    };
+
+    if (selectedCameraDeviceId) {
+        videoConstraints.deviceId = { exact: selectedCameraDeviceId };
+    } else {
+        videoConstraints.facingMode = 'user';
+    }
+
     navigator.mediaDevices.getUserMedia({
-        video: {
-            facingMode: 'user',
-            width: { ideal: 640 },
-            height: { ideal: 480 }
-        },
+        video: videoConstraints,
         audio: false
     })
     .then(function (mediaStream) {
         stream = mediaStream;
         const currentEl = getCamElements();
+
+        const videoTrack = mediaStream.getVideoTracks()[0];
+        if (videoTrack) {
+            const settings = videoTrack.getSettings ? videoTrack.getSettings() : null;
+            if (settings && settings.deviceId) {
+                selectedCameraDeviceId = settings.deviceId;
+                localStorage.setItem('batallon_preferred_camera_id', selectedCameraDeviceId);
+            }
+        }
+
+        // Una vez que el usuario otorga permisos, los nombres (labels) se desbloquean
+        listarDispositivosCamara(false);
 
         if (currentEl.video) {
             currentEl.video.srcObject = mediaStream;
@@ -288,8 +415,20 @@ function obtenerFotogramaDataUrl() {
             document.body.appendChild(canvas);
         }
 
-        const w = (el.video.videoWidth && el.video.videoWidth > 0) ? el.video.videoWidth : 640;
-        const h = (el.video.videoHeight && el.video.videoHeight > 0) ? el.video.videoHeight : 480;
+        let w = (el.video.videoWidth && el.video.videoWidth > 0) ? el.video.videoWidth : 640;
+        let h = (el.video.videoHeight && el.video.videoHeight > 0) ? el.video.videoHeight : 480;
+
+        // Limitar resolución a escala óptima (máx 800px) para acelerar detección Haar y ecualización
+        const maxDim = 800;
+        if (w > maxDim || h > maxDim) {
+            if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+            } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+            }
+        }
 
         canvas.width = w;
         canvas.height = h;
@@ -297,7 +436,7 @@ function obtenerFotogramaDataUrl() {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(el.video, 0, 0, w, h);
 
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
         return (dataUrl && dataUrl.length > 100) ? dataUrl : null;
     } catch (err) {
         console.error('Error al capturar frame:', err);
@@ -446,6 +585,9 @@ function onPostbackCompleto(sender, args) {
 
     // 3. Restaurar la snapshot reciente en la miniatura
     restaurarSnapshotVisual();
+
+    // 4. Refrescar lista de cámaras en caso de re-renderizado
+    listarDispositivosCamara(false);
 }
 
 // ===== ACTUALIZAR RELOJ EN TIEMPO REAL =====
@@ -471,6 +613,17 @@ function actualizarFechaHora() {
 function inicializarEventosGlobales() {
     // Restaurar miniatura previa si existe en sessionStorage
     restaurarSnapshotVisual();
+
+    // Detectar dispositivos de cámara conectados (Integrada / USB)
+    listarDispositivosCamara(false);
+
+    // Escuchar cuando se conecta o desconecta una cámara USB en caliente
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', function () {
+            console.log('🔄 Dispositivo de hardware modificado (USB conectado/desconectado)');
+            listarDispositivosCamara(true);
+        });
+    }
 
     // Reloj
     actualizarFechaHora();

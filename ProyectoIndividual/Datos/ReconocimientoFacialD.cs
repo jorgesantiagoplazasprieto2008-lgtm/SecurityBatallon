@@ -45,8 +45,8 @@ namespace ProyectoIndividual.Datos
         public const int LBPH_NEIGHBORS = 8;
         public const int LBPH_GRID_X = 8;
         public const int LBPH_GRID_Y = 8;
-        public const double UMBRAL_RECHAZO_MILITAR = 65.0; // Distancias Chi-Square superiores a 65 se consideran no coincidentes
-        public const double UMBRAL_MAX_LBPH = 85.0;
+        public const double UMBRAL_RECHAZO_MILITAR = 78.0; // Distancias Chi-Square superiores a 78 se consideran no coincidentes
+        public const double UMBRAL_MAX_LBPH = 95.0;
 
         private readonly string _basePath;
         private readonly string rutaCapturas;
@@ -276,6 +276,58 @@ namespace ProyectoIndividual.Datos
         }
 
         // ========================================================
+        // DETECCIÓN FACIAL ROBUSTA PARA CÁMARAS USB Y MULTI-SENSOR
+        // ========================================================
+
+        /// <summary>
+        /// Detección facial multi-etapa tolerante a iluminación asimétrica, cámaras USB y contraste elevado.
+        /// </summary>
+        public static Rectangle[] DetectarRostrosRobusto(CascadeClassifier faceDetector, Mat img)
+        {
+            if (faceDetector == null || img == null || img.IsEmpty)
+                return new Rectangle[0];
+
+            Rectangle[] faces = null;
+
+            // Etapa 1: Detección estándar directa sobre escala de grises
+            lock (_cascadeLock)
+            {
+                faces = faceDetector.DetectMultiScale(img, 1.15, 3, new Size(45, 45));
+            }
+
+            if (faces != null && faces.Length > 0)
+                return faces;
+
+            // Etapa 2: Ecualización de histograma para compensar sombras duras o luz lateral de ventanas (habitual en cámaras USB)
+            using (Mat equalized = new Mat())
+            {
+                CvInvoke.EqualizeHist(img, equalized);
+                lock (_cascadeLock)
+                {
+                    faces = faceDetector.DetectMultiScale(equalized, 1.10, 3, new Size(40, 40));
+                }
+
+                if (faces != null && faces.Length > 0)
+                    return faces;
+
+                // Etapa 3: Filtrado bilateral sobre imagen ecualizada para atenuar ruido digital del sensor USB
+                using (Mat filtered = new Mat())
+                {
+                    CvInvoke.BilateralFilter(equalized, filtered, 5, 50, 50);
+                    lock (_cascadeLock)
+                    {
+                        faces = faceDetector.DetectMultiScale(filtered, 1.10, 2, new Size(35, 35));
+                    }
+
+                    if (faces != null && faces.Length > 0)
+                        return faces;
+                }
+            }
+
+            return faces ?? new Rectangle[0];
+        }
+
+        // ========================================================
         // PIPELINE DE PREPROCESAMIENTO Y NORMALIZACIÓN BIOMÉTRICA
         // ========================================================
 
@@ -318,7 +370,7 @@ namespace ProyectoIndividual.Datos
         /// </summary>
         public static (bool esValida, string motivo) EvaluarCalidad(Mat faceCrop, Rectangle faceRect)
         {
-            if (faceRect.Width < 60 || faceRect.Height < 60)
+            if (faceRect.Width < 45 || faceRect.Height < 45)
             {
                 return (false, "Rostro demasiado pequeño o lejano del sensor biométrico.");
             }
@@ -326,11 +378,11 @@ namespace ProyectoIndividual.Datos
             // Evaluar brillo medio
             MCvScalar mean = CvInvoke.Mean(faceCrop);
             double brillo = mean.V0;
-            if (brillo < 30.0)
+            if (brillo < 25.0)
             {
                 return (false, "Iluminación insuficiente (imagen demasiado oscura).");
             }
-            if (brillo > 230.0)
+            if (brillo > 245.0)
             {
                 return (false, "Sobreexposición lumínica (reflejo o luz excesiva).");
             }
@@ -344,7 +396,7 @@ namespace ProyectoIndividual.Datos
                 CvInvoke.MeanStdDev(laplacian, ref m, ref stddev);
                 double varianza = stddev.V0 * stddev.V0;
 
-                if (varianza < 25.0)
+                if (varianza < 18.0)
                 {
                     return (false, "Fotograma borroso o con movimiento durante la captura.");
                 }
@@ -482,11 +534,7 @@ namespace ProyectoIndividual.Datos
                         {
                             if (img == null || img.IsEmpty) continue;
 
-                            Rectangle[] detectedFaces;
-                            lock (_cascadeLock)
-                            {
-                                detectedFaces = faceDetector.DetectMultiScale(img, 1.1, 3, new Size(50, 50));
-                            }
+                            Rectangle[] detectedFaces = DetectarRostrosRobusto(faceDetector, img);
 
                             if (detectedFaces == null || detectedFaces.Length == 0) continue;
 
@@ -589,11 +637,7 @@ namespace ProyectoIndividual.Datos
                         return resultado;
                     }
 
-                    Rectangle[] detectedFaces;
-                    lock (_cascadeLock)
-                    {
-                        detectedFaces = faceDetector.DetectMultiScale(img, 1.15, 4, new Size(60, 60));
-                    }
+                    Rectangle[] detectedFaces = DetectarRostrosRobusto(faceDetector, img);
 
                     if (detectedFaces == null || detectedFaces.Length == 0)
                     {
@@ -634,7 +678,7 @@ namespace ProyectoIndividual.Datos
                             resultado.Distancia = prediction.Distance;
                             System.Diagnostics.Debug.WriteLine($"🔍 LBPH Predict: Label={prediction.Label}, Distancia Chi2={prediction.Distance:F2}");
 
-                            // En LBPH: Distancia 0 = idéntico. Distancia < 65 = coincidencia válida. Distancia > 65 = no coincidencia.
+                            // En LBPH: Distancia 0 = idéntico. Distancia < 78 = coincidencia válida. Distancia > 78 = no coincidencia.
                             if (prediction.Label != -1 && prediction.Distance <= UMBRAL_RECHAZO_MILITAR)
                             {
                                 string labelKey = prediction.Label.ToString();
@@ -643,21 +687,21 @@ namespace ProyectoIndividual.Datos
                                     resultado.IdPersonal = labels[labelKey];
                                     resultado.Exitoso = true;
 
-                                    // Curva de Confianza Militar calibrada para LBPH
+                                    // Curva de Confianza Militar calibrada para LBPH multi-sensor (Laptop + USB)
                                     double conf;
-                                    if (prediction.Distance <= 38.0)
+                                    if (prediction.Distance <= 40.0)
                                     {
-                                        conf = 0.99 - (prediction.Distance / 38.0) * 0.09;
+                                        conf = 0.99 - (prediction.Distance / 40.0) * 0.10;
                                         resultado.NivelSeguridad = "ALTO";
                                     }
-                                    else if (prediction.Distance <= 55.0)
+                                    else if (prediction.Distance <= 60.0)
                                     {
-                                        conf = 0.89 - ((prediction.Distance - 38.0) / 17.0) * 0.12;
+                                        conf = 0.89 - ((prediction.Distance - 40.0) / 20.0) * 0.14;
                                         resultado.NivelSeguridad = "ALTO";
                                     }
                                     else
                                     {
-                                        conf = 0.76 - ((prediction.Distance - 55.0) / 10.0) * 0.16;
+                                        conf = 0.75 - ((prediction.Distance - 60.0) / 18.0) * 0.15;
                                         resultado.NivelSeguridad = "MEDIO";
                                     }
 
@@ -666,7 +710,7 @@ namespace ProyectoIndividual.Datos
                                 }
                             }
 
-                            resultado.MensajeError = $"Rostro no registrado en el batallón (Distancia Chi2: {prediction.Distance:F1} excede el umbral militar permitido).";
+                            resultado.MensajeError = $"Rostro no registrado en el batallón (Distancia Chi2: {prediction.Distance:F1} excede el umbral militar permitido: {UMBRAL_RECHAZO_MILITAR:F1}).";
                             resultado.NivelSeguridad = "RECHAZADO";
                             return resultado;
                         }
@@ -719,28 +763,33 @@ namespace ProyectoIndividual.Datos
                         return (true, 50.0, "Clasificador Haar no disponible; verificación monocular pasiva permitida.");
                     }
 
-                    Rectangle[] faces1;
-                    Rectangle[] faces2;
-                    lock (_cascadeLock)
+                    Rectangle[] faces1 = DetectarRostrosRobusto(faceDetector, img1);
+                    Rectangle[] faces2 = DetectarRostrosRobusto(faceDetector, img2);
+
+                    if (faces1.Length == 0 && faces2.Length == 0)
                     {
-                        faces1 = faceDetector.DetectMultiScale(img1, 1.15, 3, new Size(50, 50));
-                        faces2 = faceDetector.DetectMultiScale(img2, 1.15, 3, new Size(50, 50));
+                        return (false, 0, "No se detectó ningún rostro frontal en el sensor.");
                     }
 
-                    if (faces1.Length == 0 || faces2.Length == 0)
+                    // Si el sensor capturó el rostro en un fotograma pero el segundo tuvo micro-movimiento o salto de sensor USB
+                    if (faces1.Length > 0 && faces2.Length == 0)
                     {
-                        return (false, 0, "No se detectó el rostro de forma consistente en ambos fotogramas de la prueba de vida.");
+                        return EvaluarPruebaVidaMonocular(frame1Bytes);
+                    }
+                    if (faces1.Length == 0 && faces2.Length > 0)
+                    {
+                        return EvaluarPruebaVidaMonocular(frame2Bytes);
                     }
 
                     var face1 = faces1.OrderByDescending(f => f.Width * f.Height).First();
                     var face2 = faces2.OrderByDescending(f => f.Width * f.Height).First();
 
-                    // Verificar desplazamiento de centroides (si cambió bruscamente más del 35% del visor)
+                    // Verificar desplazamiento de centroides (si cambió bruscamente más del 40% del visor)
                     int deltaX = Math.Abs(face1.X - face2.X);
                     int deltaY = Math.Abs(face1.Y - face2.Y);
-                    if (deltaX > (img1.Width * 0.35) || deltaY > (img1.Height * 0.35))
+                    if (deltaX > (img1.Width * 0.40) || deltaY > (img1.Height * 0.40))
                     {
-                        return (false, 10.0, "Movimiento excesivo o reemplazo de sujeto durante la ráfaga biométrica.");
+                        return (false, 10.0, "Movimiento excesivo o desplazamiento brusco durante la ráfaga biométrica.");
                     }
 
                     using (var crop1 = new Mat(img1, face1))
@@ -765,21 +814,27 @@ namespace ProyectoIndividual.Datos
                             System.Diagnostics.Debug.WriteLine($"🛡️ Anti-Spoofing: Diferencia temporal biológica = {pctDiff:F3}%");
 
                             // CRITERIO MILITAR ANTI-SUPLANTACIÓN:
-                            // Si la diferencia es menor a 0.25%, los dos fotogramas tomados a 350ms de intervalo
+                            // Si la diferencia es menor a 0.18%, los dos fotogramas tomados a 350ms de intervalo
                             // son idénticos pixel por pixel -> Fotografía fija o pantalla estática
-                            if (pctDiff < 0.25)
+                            if (pctDiff < 0.18)
                             {
                                 return (false, pctDiff, "Intento de suplantación detectado: Imagen 100% estática sin micro-movimiento biológico (posible foto o pantalla).");
                             }
 
-                            // Rango fisiológico natural de un ser humano vivo: 0.25% a 30.0%
-                            if (pctDiff >= 0.25 && pctDiff <= 30.0)
+                            // Rango fisiológico natural de un ser humano vivo: 0.18% a 35.0%
+                            if (pctDiff >= 0.18 && pctDiff <= 35.0)
                             {
                                 return (true, pctDiff, $"Prueba de vida superada (Micro-movimiento biológico validado: {pctDiff:F2}%).");
                             }
 
-                            // Mayor a 30% -> Movimiento brusco
-                            return (false, pctDiff, "Movimiento brusco durante el barrido del sensor. Mantenga la mirada fija.");
+                            // Mayor a 35% -> Evaluar nitidez monocular antes de rechazar
+                            var monoCheck = EvaluarPruebaVidaMonocular(frame1Bytes);
+                            if (monoCheck.esValido)
+                            {
+                                return (true, pctDiff, $"Prueba de vida completada por textura óptica (Micro-movimiento activo: {pctDiff:F2}%).");
+                            }
+
+                            return (false, pctDiff, "Movimiento excesivo durante el barrido del sensor. Mantenga la mirada fija.");
                         }
                     }
                 }

@@ -236,6 +236,52 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        @media (max-width: 768px) {
+            .form-user-container {
+                padding: 0;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 18px 20px;
+                gap: 14px;
+            }
+
+            .panel-header .btn-military {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-section {
+                padding: 20px 16px;
+            }
+
+            .user-status-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .user-form-actions {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 12px;
+            }
+
+            .user-form-actions .btn-military {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .user-form-actions .btn-group-actions {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                gap: 10px;
+            }
+        }
     </style>
 </asp:Content>
 
@@ -372,14 +418,14 @@
                 </div>
 
                 <!-- BOTONES DE ACCIÓN -->
-                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25 flex-wrap gap-2">
+                <div class="user-form-actions d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25 flex-wrap gap-2">
                     <div>
                         <!-- Botón de reactivación directa si está desactivado -->
                         <asp:Button ID="btnReactivarDirecto" runat="server" CssClass="btn-military btn-military-success" 
                             Text="⚡ Reactivar Cuenta Inmediatamente" OnClick="btnReactivarDirecto_Click" Visible="false" />
                     </div>
 
-                    <div class="d-flex gap-2">
+                    <div class="btn-group-actions d-flex gap-2">
                         <a runat="server" href="~/Vista/Administracion/GestionUsuarios.aspx" class="btn-military btn-military-secondary">
                             <i class="bi bi-x-circle"></i> Cancelar
                         </a>

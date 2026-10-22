@@ -1,4 +1,4 @@
-﻿/* ===== ESTILOS GENERALES ===== */
+/* ===== ESTILOS GENERALES ===== */
 * {
     margin: 0;
     padding: 0;
@@ -310,6 +310,11 @@ body {
     }
 
 .btn-login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    cursor: pointer;
     background: linear-gradient(135deg, #00ffc8, #00b894);
     border: none;
     padding: 14px;
@@ -384,6 +389,14 @@ body {
 }
 
 @media (max-width: 576px) {
+    body {
+        padding: 12px;
+    }
+
+    .hero-container {
+        border-radius: 20px;
+    }
+
     .hero-section {
         padding: 30px 20px;
     }
