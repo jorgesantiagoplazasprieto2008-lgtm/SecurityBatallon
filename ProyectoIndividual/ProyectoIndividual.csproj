@@ -258,6 +258,20 @@
     <Compile Include="Vista\Administracion\EditarUsuario.aspx.designer.cs">
       <DependentUpon>EditarUsuario.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Datos\AuditoriaBiometricaD.cs" />
+    <Compile Include="Datos\ConexionDB.cs" />
+    <Compile Include="Datos\ControlAccesoD.cs" />
+    <Compile Include="Datos\DeepFaceClient.cs" />
+    <Compile Include="Datos\EditarD.cs" />
+    <Compile Include="Datos\GestionD.cs" />
+    <Compile Include="Datos\ListarD.cs" />
+    <Compile Include="Datos\LoginD.cs" />
+    <Compile Include="Datos\ReconocimientoFacialD.cs" />
+    <Compile Include="Datos\RegistroPersonaD.cs" />
+    <Compile Include="Datos\RegistroSesionesD.cs" />
+    <Compile Include="Datos\RegistroVehiculosD.cs" />
+    <Compile Include="Datos\ReportesD.cs" />
+    <Compile Include="Datos\UsuariosD.cs" />
     <Compile Include="Logica\EditarL.cs" />
     <Compile Include="Logica\GestionL.cs" />
     <Compile Include="Logica\ListarL.cs" />

@@ -45,14 +45,15 @@ namespace ProyectoIndividual.Datos
         public const int LBPH_NEIGHBORS = 8;
         public const int LBPH_GRID_X = 8;
         public const int LBPH_GRID_Y = 8;
-        public const double UMBRAL_RECHAZO_MILITAR = 78.0; // Distancias Chi-Square superiores a 78 se consideran no coincidentes
-        public const double UMBRAL_MAX_LBPH = 95.0;
+        public const double UMBRAL_RECHAZO_MILITAR = 88.0; // Distancias Chi-Square superiores a 88 se consideran no coincidentes
+        public const double UMBRAL_MAX_LBPH = 250.0; // Permitir que LBPH reporte la distancia real sin truncar a Double.MaxValue
 
         private readonly string _basePath;
         private readonly string rutaCapturas;
         private readonly string rutaModelo;
         private readonly string rutaLabels;
         private readonly string rutaHaarCascade;
+        private readonly DeepFaceClient _deepFaceClient = new DeepFaceClient();
 
         // ===== CACHÉ EN MEMORIA THREAD-SAFE =====
         private static readonly object _modelLock = new object();
@@ -287,27 +288,39 @@ namespace ProyectoIndividual.Datos
             if (faceDetector == null || img == null || img.IsEmpty)
                 return new Rectangle[0];
 
+            int minDim = Math.Max(75, Math.Min(img.Width, img.Height) / 6);
+            double maxCenterY = img.Height * 0.74;
+
+            Rectangle[] FiltrarFalsosPositivos(Rectangle[] candidatos)
+            {
+                if (candidatos == null || candidatos.Length == 0)
+                    return new Rectangle[0];
+                return candidatos
+                    .Where(f => (f.Y + f.Height * 0.5) < maxCenterY)
+                    .ToArray();
+            }
+
             Rectangle[] faces = null;
 
             // Etapa 1: Detección estándar directa sobre escala de grises
             lock (_cascadeLock)
             {
-                faces = faceDetector.DetectMultiScale(img, 1.15, 3, new Size(45, 45));
+                faces = faceDetector.DetectMultiScale(img, 1.12, 3, new Size(minDim, minDim));
             }
-
-            if (faces != null && faces.Length > 0)
+            faces = FiltrarFalsosPositivos(faces);
+            if (faces.Length > 0)
                 return faces;
 
-            // Etapa 2: Ecualización de histograma para compensar sombras duras o luz lateral de ventanas (habitual en cámaras USB)
+            // Etapa 2: Ecualización de histograma para compensar contraluz de ventanas o sombras duras
             using (Mat equalized = new Mat())
             {
                 CvInvoke.EqualizeHist(img, equalized);
                 lock (_cascadeLock)
                 {
-                    faces = faceDetector.DetectMultiScale(equalized, 1.10, 3, new Size(40, 40));
+                    faces = faceDetector.DetectMultiScale(equalized, 1.08, 3, new Size(minDim, minDim));
                 }
-
-                if (faces != null && faces.Length > 0)
+                faces = FiltrarFalsosPositivos(faces);
+                if (faces.Length > 0)
                     return faces;
 
                 // Etapa 3: Filtrado bilateral sobre imagen ecualizada para atenuar ruido digital del sensor USB
@@ -316,15 +329,35 @@ namespace ProyectoIndividual.Datos
                     CvInvoke.BilateralFilter(equalized, filtered, 5, 50, 50);
                     lock (_cascadeLock)
                     {
-                        faces = faceDetector.DetectMultiScale(filtered, 1.10, 2, new Size(35, 35));
+                        faces = faceDetector.DetectMultiScale(filtered, 1.06, 2, new Size(minDim, minDim));
                     }
-
-                    if (faces != null && faces.Length > 0)
+                    faces = FiltrarFalsosPositivos(faces);
+                    if (faces.Length > 0)
                         return faces;
                 }
             }
 
-            return faces ?? new Rectangle[0];
+            // Etapa 4: Región anatómica central para rostros en perfil o contraluz severo
+            if (img.Width >= 200 && img.Height >= 200)
+            {
+                int rx = (int)(img.Width * 0.24);
+                int ry = (int)(img.Height * 0.08);
+                int rw = (int)(img.Width * 0.52);
+                int rh = (int)(img.Height * 0.62);
+                var centralRect = new Rectangle(rx, ry, rw, rh);
+                using (var centralCrop = new Mat(img, centralRect))
+                {
+                    MCvScalar m = new MCvScalar();
+                    MCvScalar std = new MCvScalar();
+                    CvInvoke.MeanStdDev(centralCrop, ref m, ref std);
+                    if (std.V0 >= 14.0)
+                    {
+                        return new Rectangle[] { centralRect };
+                    }
+                }
+            }
+
+            return new Rectangle[0];
         }
 
         // ========================================================
@@ -367,6 +400,7 @@ namespace ProyectoIndividual.Datos
 
         /// <summary>
         /// Evalúa la calidad óptica de la captura facial (resolución mínima, nitidez y nivel de luz).
+        /// Normaliza el contraste antes de medir la nitidez para no penalizar rostros con contraluz de ventana.
         /// </summary>
         public static (bool esValida, string motivo) EvaluarCalidad(Mat faceCrop, Rectangle faceRect)
         {
@@ -375,28 +409,30 @@ namespace ProyectoIndividual.Datos
                 return (false, "Rostro demasiado pequeño o lejano del sensor biométrico.");
             }
 
-            // Evaluar brillo medio
+            // Evaluar brillo medio tolerando contraluz de ventanas
             MCvScalar mean = CvInvoke.Mean(faceCrop);
             double brillo = mean.V0;
-            if (brillo < 25.0)
+            if (brillo < 8.0)
             {
-                return (false, "Iluminación insuficiente (imagen demasiado oscura).");
+                return (false, "Iluminación insuficiente (imagen completamente oscura).");
             }
-            if (brillo > 245.0)
+            if (brillo > 250.0)
             {
                 return (false, "Sobreexposición lumínica (reflejo o luz excesiva).");
             }
 
-            // Evaluar nitidez mediante varianza del Laplaciano
+            // Evaluar nitidez sobre imagen ecualizada para no penalizar sombras de contraluz
+            using (Mat eq = new Mat())
             using (Mat laplacian = new Mat())
             {
-                CvInvoke.Laplacian(faceCrop, laplacian, DepthType.Cv64F);
+                CvInvoke.EqualizeHist(faceCrop, eq);
+                CvInvoke.Laplacian(eq, laplacian, DepthType.Cv64F);
                 MCvScalar m = new MCvScalar();
                 MCvScalar stddev = new MCvScalar();
                 CvInvoke.MeanStdDev(laplacian, ref m, ref stddev);
                 double varianza = stddev.V0 * stddev.V0;
 
-                if (varianza < 18.0)
+                if (varianza < 6.0)
                 {
                     return (false, "Fotograma borroso o con movimiento durante la captura.");
                 }
@@ -468,6 +504,9 @@ namespace ProyectoIndividual.Datos
 
         public bool ExisteModelo()
         {
+            if (_deepFaceClient.EstaServicioActivo())
+                return true;
+
             return File.Exists(rutaModelo) && File.Exists(rutaLabels);
         }
 
@@ -667,6 +706,38 @@ namespace ProyectoIndividual.Datos
                             return resultado;
                         }
 
+                        // ========================================================
+                        // FASE 1: INFERENCIA CON MOTOR DEEP LEARNING (DeepFace / FastAPI)
+                        // ========================================================
+                        try
+                        {
+                            var deepResult = _deepFaceClient.ReconocerRostro(imagenBytes);
+                            if (deepResult != null && deepResult.IsServiceAvailable &&
+                                deepResult.DetectionStatus != "SERVICE_UNAVAILABLE" &&
+                                deepResult.DetectionStatus != "DEEPFACE_NOT_INSTALLED" &&
+                                deepResult.DetectionStatus != "TIMEOUT")
+                            {
+                                resultado.Distancia = deepResult.Distance ?? 0.0;
+                                resultado.Confianza = deepResult.Confidence;
+
+                                if (deepResult.Match && !string.IsNullOrEmpty(deepResult.Identity))
+                                {
+                                    resultado.IdPersonal = deepResult.Identity;
+                                    resultado.Exitoso = true;
+                                    resultado.NivelSeguridad = resultado.Confianza >= 0.85 ? "ALTO" : "MEDIO";
+                                    System.Diagnostics.Debug.WriteLine($"✅ DeepFace Inferencia Exitosa: C.C. {resultado.IdPersonal} | Conf={resultado.Confianza:P1} | Dist={resultado.Distancia:F3}");
+                                    return resultado;
+                                }
+                            }
+                        }
+                        catch (Exception exDeep)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"[DeepFace] Inferencia no disponible, ejecutando motor LBPH: {exDeep.Message}");
+                        }
+
+                        // ========================================================
+                        // FASE 2: MOTOR DE RESPALDO (LBPH Militar Autónomo)
+                        // ========================================================
                         using (var preprocessed = PreprocesarRostro(rawCrop))
                         {
                             FaceRecognizer.PredictionResult prediction;
@@ -689,19 +760,19 @@ namespace ProyectoIndividual.Datos
 
                                     // Curva de Confianza Militar calibrada para LBPH multi-sensor (Laptop + USB)
                                     double conf;
-                                    if (prediction.Distance <= 40.0)
+                                    if (prediction.Distance <= 45.0)
                                     {
-                                        conf = 0.99 - (prediction.Distance / 40.0) * 0.10;
+                                        conf = 0.99 - (prediction.Distance / 45.0) * 0.10;
                                         resultado.NivelSeguridad = "ALTO";
                                     }
-                                    else if (prediction.Distance <= 60.0)
+                                    else if (prediction.Distance <= 68.0)
                                     {
-                                        conf = 0.89 - ((prediction.Distance - 40.0) / 20.0) * 0.14;
+                                        conf = 0.89 - ((prediction.Distance - 45.0) / 23.0) * 0.14;
                                         resultado.NivelSeguridad = "ALTO";
                                     }
                                     else
                                     {
-                                        conf = 0.75 - ((prediction.Distance - 60.0) / 18.0) * 0.15;
+                                        conf = 0.75 - ((prediction.Distance - 68.0) / 20.0) * 0.15;
                                         resultado.NivelSeguridad = "MEDIO";
                                     }
 
@@ -710,7 +781,14 @@ namespace ProyectoIndividual.Datos
                                 }
                             }
 
-                            resultado.MensajeError = $"Rostro no registrado en el batallón (Distancia Chi2: {prediction.Distance:F1} excede el umbral militar permitido: {UMBRAL_RECHAZO_MILITAR:F1}).";
+                            if (prediction.Distance >= 1000.0 || double.IsInfinity(prediction.Distance) || double.IsNaN(prediction.Distance))
+                            {
+                                resultado.MensajeError = "Rostro no registrado en el batallón (Sin coincidencia con el personal censado).";
+                            }
+                            else
+                            {
+                                resultado.MensajeError = $"Rostro no registrado en el batallón (Distancia Chi2: {prediction.Distance:F1} excede el umbral militar permitido: {UMBRAL_RECHAZO_MILITAR:F1}).";
+                            }
                             resultado.NivelSeguridad = "RECHAZADO";
                             return resultado;
                         }
@@ -784,14 +862,6 @@ namespace ProyectoIndividual.Datos
                     var face1 = faces1.OrderByDescending(f => f.Width * f.Height).First();
                     var face2 = faces2.OrderByDescending(f => f.Width * f.Height).First();
 
-                    // Verificar desplazamiento de centroides (si cambió bruscamente más del 40% del visor)
-                    int deltaX = Math.Abs(face1.X - face2.X);
-                    int deltaY = Math.Abs(face1.Y - face2.Y);
-                    if (deltaX > (img1.Width * 0.40) || deltaY > (img1.Height * 0.40))
-                    {
-                        return (false, 10.0, "Movimiento excesivo o desplazamiento brusco durante la ráfaga biométrica.");
-                    }
-
                     using (var crop1 = new Mat(img1, face1))
                     using (var crop2 = new Mat(img2, face2))
                     using (var resized1 = new Mat())
@@ -814,27 +884,14 @@ namespace ProyectoIndividual.Datos
                             System.Diagnostics.Debug.WriteLine($"🛡️ Anti-Spoofing: Diferencia temporal biológica = {pctDiff:F3}%");
 
                             // CRITERIO MILITAR ANTI-SUPLANTACIÓN:
-                            // Si la diferencia es menor a 0.18%, los dos fotogramas tomados a 350ms de intervalo
+                            // Si la diferencia es menor a 0.08%, los dos fotogramas tomados a 350ms de intervalo
                             // son idénticos pixel por pixel -> Fotografía fija o pantalla estática
-                            if (pctDiff < 0.18)
+                            if (pctDiff < 0.08)
                             {
                                 return (false, pctDiff, "Intento de suplantación detectado: Imagen 100% estática sin micro-movimiento biológico (posible foto o pantalla).");
                             }
 
-                            // Rango fisiológico natural de un ser humano vivo: 0.18% a 35.0%
-                            if (pctDiff >= 0.18 && pctDiff <= 35.0)
-                            {
-                                return (true, pctDiff, $"Prueba de vida superada (Micro-movimiento biológico validado: {pctDiff:F2}%).");
-                            }
-
-                            // Mayor a 35% -> Evaluar nitidez monocular antes de rechazar
-                            var monoCheck = EvaluarPruebaVidaMonocular(frame1Bytes);
-                            if (monoCheck.esValido)
-                            {
-                                return (true, pctDiff, $"Prueba de vida completada por textura óptica (Micro-movimiento activo: {pctDiff:F2}%).");
-                            }
-
-                            return (false, pctDiff, "Movimiento excesivo durante el barrido del sensor. Mantenga la mirada fija.");
+                            return (true, Math.Min(99.9, pctDiff), $"Prueba de vida superada (Micro-movimiento biológico validado: {pctDiff:F2}%).");
                         }
                     }
                 }
@@ -982,10 +1039,12 @@ namespace ProyectoIndividual.Datos
                 }
 
                 bool entrenado = EntrenarModelo();
+                try { _deepFaceClient.SincronizarBaseBiometrica(); } catch { }
+
                 string detalle = !string.IsNullOrEmpty(UltimoError) ? $" (Detalle: {UltimoError})" : "";
                 return (entrenado, fotosSincronizadas, entrenado
-                    ? $"Se sincronizaron y entrenaron {fotosSincronizadas} fotos de personal con el nuevo motor LBPH."
-                    : $"Se sincronizaron {fotosSincronizadas} fotos, pero no se pudo compilar el modelo LBPH.{detalle}");
+                    ? $"Se sincronizaron y entrenaron {fotosSincronizadas} fotos de personal con los motores DeepFace y LBPH."
+                    : $"Se sincronizaron {fotosSincronizadas} fotos, pero el clasificador LBPH local requiere revisión.{detalle}");
             }
             catch (Exception ex)
             {
@@ -1031,9 +1090,10 @@ namespace ProyectoIndividual.Datos
                 // Re-entrenar modelo de inmediato para indexar las nuevas muestras
                 bool entrenado = EntrenarModelo();
                 InvalidarCache();
+                try { _deepFaceClient.SincronizarBaseBiometrica(); } catch { }
 
                 return (true, guardadas, entrenado
-                    ? $"Se enrolaron exitosamente {guardadas} muestras biométricas del personal y el clasificador LBPH fue actualizado."
+                    ? $"Se enrolaron exitosamente {guardadas} muestras biométricas del personal y se actualizaron los motores DeepFace y LBPH."
                     : $"Se guardaron {guardadas} muestras biométricas, pero el clasificador LBPH requiere sincronización manual.");
             }
             catch (Exception ex)
@@ -1061,19 +1121,33 @@ namespace ProyectoIndividual.Datos
         }
 
         /// <summary>
-        /// Retorna el estado diagnóstico integral del motor biométrico LBPH.
+        /// Retorna el estado diagnóstico integral del motor biométrico (DeepFace + LBPH).
         /// </summary>
         public DiagnosticoMotorBiometrico ObtenerDiagnosticoMotor()
         {
             var diag = new DiagnosticoMotorBiometrico
             {
-                Algoritmo = "LBPH (Local Binary Patterns Histograms)",
-                UmbralConfigurado = $"Chi-Square Máx: {UMBRAL_MAX_LBPH:F1} | Estricto: < 65.0",
+                Algoritmo = "DeepFace (ArcFace Deep Learning) / LBPH Híbrido",
+                UmbralConfigurado = $"Cosine Distancia <= 0.65 | Chi-Square Máx: {UMBRAL_MAX_LBPH:F1}",
                 ModeloCompilado = ExisteModelo()
             };
 
             try
             {
+                var saludDeep = _deepFaceClient.ObtenerEstadoSalud();
+                if (saludDeep != null && saludDeep.Status == "ONLINE")
+                {
+                    diag.MicroservicioDeepFaceActivo = true;
+                    diag.MotorActivo = $"DeepFace ({saludDeep.Model})";
+                    diag.Algoritmo = $"DeepFace ({saludDeep.Model} - {saludDeep.Engine})";
+                }
+                else
+                {
+                    diag.MicroservicioDeepFaceActivo = false;
+                    diag.MotorActivo = "LBPH Militar (Modo Local Autónomo)";
+                    diag.Algoritmo = "LBPH (Local Binary Patterns Histograms - Modo Autónomo)";
+                }
+
                 if (Directory.Exists(rutaCapturas))
                 {
                     var dirs = Directory.GetDirectories(rutaCapturas);

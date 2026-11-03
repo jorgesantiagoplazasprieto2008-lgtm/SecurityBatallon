@@ -1,30 +1,28 @@
-/* ===== CONTENEDOR PRINCIPAL ===== */
+/* ========================================================
+   CONTROL DE ACCESO MILITAR - HOJA DE ESTILOS COMPACTA Y ORDENADA
+   Diseñada para que todos los controles quepan en una sola vista
+   ======================================================== */
+
 .access-container {
-    padding: 20px 0;
-    animation: fadeInUp 0.6s ease;
+    padding: 0;
+    max-width: 100%;
+    animation: fadeInUp 0.35s ease;
 }
 
-/* ===== TARJETA PRINCIPAL ===== */
 .access-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 25px;
+    background: rgba(13, 19, 33, 0.75);
+    border: 1px solid rgba(0, 255, 200, 0.14);
+    border-radius: 18px;
     backdrop-filter: blur(15px);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
     overflow: hidden;
-    transition: all 0.3s ease;
 }
 
-    .access-card:hover {
-        border-color: rgba(0, 255, 200, 0.1);
-        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
-    }
-
-/* ===== ENCABEZADO ===== */
+/* ===== ENCABEZADO SUPERIOR COMPACTO CON HERRAMIENTAS ===== */
 .access-header {
-    background: rgba(0, 255, 200, 0.05);
-    padding: 20px 30px;
-    border-bottom: 2px solid rgba(0, 255, 200, 0.1);
+    background: linear-gradient(90deg, rgba(0, 255, 200, 0.08) 0%, rgba(15, 23, 42, 0.9) 100%);
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(0, 255, 200, 0.15);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -32,503 +30,251 @@
     gap: 10px;
 }
 
-    .access-header h4 {
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 1.3rem;
-        margin: 0;
-        letter-spacing: 2px;
-    }
-
-        .access-header h4 i {
-            color: #00ffc8;
-            margin-right: 12px;
-        }
-
-    .access-header .header-badge {
-        background: rgba(0, 255, 200, 0.1);
-        color: #00ffc8;
-        padding: 5px 15px;
-        border-radius: 50px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 1px;
-        border: 1px solid rgba(0, 255, 200, 0.1);
-    }
-
-/* ===== PANELES ===== */
-.panel-military {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 18px;
-    overflow: hidden;
-    margin-bottom: 20px;
-    transition: all 0.3s ease;
-}
-
-    .panel-military:hover {
-        border-color: rgba(0, 255, 200, 0.08);
-    }
-
-.panel-header {
-    background: rgba(0, 255, 200, 0.04);
-    padding: 12px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.access-header h4 {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin: 0;
+    letter-spacing: 1.2px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+}
+
+.access-header h4 i {
+    color: #00ffc8;
+    font-size: 1.2rem;
+}
+
+.header-toolbar {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-    .panel-header h5 {
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.85rem;
-        margin: 0;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-    }
-
-        .panel-header h5 i {
-            color: #00ffc8;
-            margin-right: 10px;
-        }
-
-    .panel-header .panel-status {
-        font-size: 0.65rem;
-        padding: 3px 12px;
-        border-radius: 50px;
-        font-weight: 600;
-    }
-
-        .panel-header .panel-status.active {
-            background: rgba(0, 255, 200, 0.1);
-            color: #00ffc8;
-            border: 1px solid rgba(0, 255, 200, 0.1);
-        }
-
-        .panel-header .panel-status.inactive {
-            background: rgba(255, 107, 107, 0.1);
-            color: #ff6b6b;
-            border: 1px solid rgba(255, 107, 107, 0.1);
-        }
-
-        .panel-header .panel-status.waiting {
-            background: rgba(255, 255, 255, 0.05);
-            color: rgba(255, 255, 255, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-.panel-body {
-    padding: 20px;
-}
-
-/* ===== TARJETA DE PERSONAL ===== */
-.personal-card {
-    background: rgba(0, 255, 200, 0.03);
-    border: 1px solid rgba(0, 255, 200, 0.08);
-    border-radius: 15px;
-    padding: 20px;
-    transition: all 0.3s ease;
-}
-
-    .personal-card:hover {
-        background: rgba(0, 255, 200, 0.05);
-    }
-
-.photo-frame {
-    border-radius: 15px;
-    border: 3px solid rgba(0, 255, 200, 0.2);
-    padding: 5px;
-    background: rgba(0, 0, 0, 0.3);
-    max-height: 200px;
-    width: auto;
-    object-fit: cover;
-    transition: all 0.3s ease;
-}
-
-    .photo-frame:hover {
-        border-color: #00ffc8;
-        box-shadow: 0 0 30px rgba(0, 255, 200, 0.1);
-    }
-
-.info-label {
-    color: rgba(255, 255, 255, 0.4);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+.header-badge {
+    background: rgba(0, 255, 200, 0.1);
+    color: #00ffc8;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.74rem;
     font-weight: 600;
+    border: 1px solid rgba(0, 255, 200, 0.2);
+    white-space: nowrap;
 }
 
-.info-value {
-    color: #ffffff;
-    font-weight: 500;
-    font-size: 0.95rem;
-    margin-top: 2px;
-}
-
-    .info-value i {
-        color: #d4af37;
-        font-size: 0.8rem;
-        margin-right: 5px;
-    }
-
-/* ===== TARJETAS DE VALIDACIÓN BIOMÉTRICA ===== */
-.bio-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 2px solid rgba(255, 255, 255, 0.06);
-    border-radius: 18px;
-    padding: 25px 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    text-decoration: none !important;
-    color: #ffffff !important;
-    display: flex;
-    flex-direction: column;
+.header-bio-pill {
+    background: rgba(212, 175, 55, 0.1);
+    color: #ffd700;
+    padding: 4px 11px;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    height: 100%;
-    min-height: 160px;
+    gap: 6px;
 }
 
-    .bio-card:hover {
-        transform: translateY(-8px) scale(1.02);
-        border-color: #00ffc8;
-        background: rgba(0, 255, 200, 0.05);
-        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
-    }
-
-    .bio-card .bio-icon {
-        font-size: 2.5rem;
-        color: #00ffc8;
-        transition: all 0.3s ease;
-    }
-
-    .bio-card:hover .bio-icon {
-        transform: scale(1.1) rotate(-5deg);
-        color: #d4af37;
-    }
-
-    .bio-card h6 {
-        font-weight: 600;
-        font-size: 0.9rem;
-        margin: 0;
-        color: #ffffff;
-    }
-
-    .bio-card small {
-        color: rgba(255, 255, 255, 0.4);
-        font-size: 0.75rem;
-    }
-
-    .bio-card .bio-badge {
-        background: rgba(0, 255, 200, 0.1);
-        color: #00ffc8;
-        padding: 2px 12px;
-        border-radius: 50px;
-        font-size: 0.6rem;
-        font-weight: 600;
-        letter-spacing: 1px;
-    }
-
-/* ===== ÁREA DE CÁMARA ===== */
-.camera-container {
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: 15px;
+/* ===== PANELES INTERNOS ===== */
+.panel-military {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.05);
-    min-height: 260px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-}
-
-    .camera-container video {
-        width: 100%;
-        height: auto;
-        max-height: 320px;
-        object-fit: cover;
-        display: none;
-    }
-
-    .camera-container .camera-placeholder {
-        color: rgba(255, 255, 255, 0.2);
-        text-align: center;
-        padding: 40px;
-    }
-
-        .camera-container .camera-placeholder i {
-            font-size: 4rem;
-            display: block;
-            margin-bottom: 15px;
-            color: rgba(255, 255, 255, 0.1);
-        }
-
-.captured-photo {
-    width: 100%;
-    border-radius: 15px;
-    border: 2px solid rgba(255, 255, 255, 0.05);
-    min-height: 200px;
-    object-fit: cover;
-    background: rgba(0, 0, 0, 0.3);
-    transition: all 0.3s ease;
-}
-
-    .captured-photo.has-image {
-        border-color: #00ffc8;
-        box-shadow: 0 0 30px rgba(0, 255, 200, 0.1);
-    }
-
-.biometric-header {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
     margin-bottom: 12px;
 }
 
-    .biometric-header i {
-        color: #00ffc8;
-        margin-right: 8px;
-    }
-
-/* ===== ESTADO DE VALIDACIÓN ===== */
-.status-display {
-    padding: 15px 25px;
-    border-radius: 15px;
-    font-weight: 600;
-    font-size: 1.1rem;
-    display: inline-block;
-    min-width: 200px;
-}
-
-    .status-display.waiting {
-        color: rgba(255, 255, 255, 0.4);
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .status-display.success {
-        color: #00ffc8;
-        background: rgba(0, 255, 200, 0.05);
-        border: 1px solid rgba(0, 255, 200, 0.1);
-    }
-
-    .status-display.error {
-        color: #ff6b6b;
-        background: rgba(255, 107, 107, 0.05);
-        border: 1px solid rgba(255, 107, 107, 0.1);
-    }
-
-    .status-display.info {
-        color: #4fc3f7;
-        background: rgba(79, 195, 247, 0.05);
-        border: 1px solid rgba(79, 195, 247, 0.1);
-    }
-
-    .status-display i {
-        margin-right: 10px;
-    }
-
-/* ===== BOTONES ===== */
-.btn-military-primary {
-    background: linear-gradient(135deg, #00ffc8, #00b894);
-    border: none;
-    color: #0a0e17;
-    font-weight: 700;
-    padding: 12px 30px;
-    border-radius: 50px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 0.85rem;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-    .btn-military-primary:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 35px rgba(0, 255, 200, 0.3);
-        color: #0a0e17;
-    }
-
-    .btn-military-primary i {
-        margin-right: 8px;
-    }
-
-.btn-military-outline {
-    background: transparent;
-    border: 2px solid rgba(0, 255, 200, 0.3);
-    color: #00ffc8;
-    font-weight: 600;
-    padding: 10px 25px;
-    border-radius: 50px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 0.8rem;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-    .btn-military-outline:hover {
-        background: rgba(0, 255, 200, 0.1);
-        border-color: #00ffc8;
-        color: #00ffc8;
-        transform: translateY(-2px);
-    }
-
-    .btn-military-outline i {
-        margin-right: 8px;
-    }
-
-.btn-military-danger {
-    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-    border: none;
-    color: #ffffff;
-    font-weight: 700;
-    padding: 10px 25px;
-    border-radius: 50px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 0.8rem;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-    .btn-military-danger:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 35px rgba(255, 107, 107, 0.3);
-        color: #ffffff;
-    }
-
-    .btn-military-danger i {
-        margin-right: 8px;
-    }
-
-/* ===== FORMULARIOS ===== */
-.form-control-military {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 2px solid rgba(255, 255, 255, 0.06) !important;
-    color: #ffffff !important;
-    border-radius: 15px !important;
-    padding: 14px 20px !important;
-    font-size: 1rem !important;
-    transition: all 0.3s ease !important;
-}
-
-    .form-control-military:focus {
-        background: rgba(255, 255, 255, 0.08) !important;
-        border-color: #00ffc8 !important;
-        box-shadow: 0 0 30px rgba(0, 255, 200, 0.05) !important;
-        color: #ffffff !important;
-    }
-
-    .form-control-military::placeholder {
-        color: rgba(255, 255, 255, 0.2) !important;
-    }
-
-.form-label-military {
-    color: rgba(255, 255, 255, 0.6);
-    font-weight: 600;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-}
-
-/* ===== ALERTAS ===== */
-.alert-military {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 15px;
-    color: rgba(255, 255, 255, 0.6);
-    padding: 15px 20px;
-}
-
-    .alert-military i {
-        color: #d4af37;
-    }
-
-.alert-military-success {
+.panel-header {
     background: rgba(0, 255, 200, 0.05);
-    border: 1px solid rgba(0, 255, 200, 0.1);
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.panel-header h5 {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin: 0;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.panel-header h5 i {
     color: #00ffc8;
 }
 
-.alert-military-error {
-    background: rgba(255, 107, 107, 0.05);
-    border: 1px solid rgba(255, 107, 107, 0.1);
-    color: #ff6b6b;
+.panel-header .panel-status {
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-weight: 600;
 }
 
-/* ===== TACTICAL HUD CAMERA & BIOMETRIC VISOR ===== */
+.panel-header .panel-status.active {
+    background: rgba(0, 255, 200, 0.12);
+    color: #00ffc8;
+    border: 1px solid rgba(0, 255, 200, 0.25);
+}
+
+.panel-header .panel-status.inactive {
+    background: rgba(255, 107, 107, 0.12);
+    color: #ff6b6b;
+    border: 1px solid rgba(255, 107, 107, 0.25);
+}
+
+.panel-header .panel-status.waiting {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.panel-body {
+    padding: 14px;
+}
+
+/* ===== PESTAÑAS DE MODO DE ACCESO ===== */
+.method-tabs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.method-tab-btn {
+    background: rgba(10, 14, 23, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.78);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.method-tab-btn:hover {
+    color: #ffffff;
+    background: rgba(30, 41, 59, 0.95);
+    border-color: rgba(0, 255, 200, 0.45);
+}
+
+.method-tab-btn.active {
+    background: linear-gradient(135deg, rgba(0, 255, 200, 0.22) 0%, rgba(0, 180, 216, 0.22) 100%);
+    border-color: #00ffc8;
+    color: #00ffc8;
+    box-shadow: 0 0 12px rgba(0, 255, 200, 0.18);
+}
+
+/* ===== BARRA SUPERIOR DE DISPOSITIVO DE CÁMARA Y CENTINELA ===== */
+.camera-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(10, 14, 23, 0.85);
+    border: 1px solid rgba(0, 255, 200, 0.22);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+}
+
+.camera-select-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.camera-select-group select {
+    background: rgba(15, 23, 42, 0.95);
+    color: #ffffff;
+    border: 1px solid rgba(0, 255, 200, 0.3);
+    border-radius: 7px;
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.centinela-switch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 255, 200, 0.08);
+    border: 1px solid rgba(0, 255, 200, 0.25);
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+/* ===== VISOR HUD DE CÁMARA MILITAR COMPACTO ===== */
 .hud-camera-container {
     position: relative;
     background: #060b13;
-    border: 1.5px solid rgba(0, 255, 200, 0.3);
-    border-radius: 18px;
+    border: 1.5px solid rgba(0, 255, 200, 0.32);
+    border-radius: 14px;
     overflow: hidden;
-    min-height: 320px;
+    height: 245px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9), 0 10px 30px rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
+    margin-bottom: 10px;
 }
 
 .hud-camera-container video {
     width: 100%;
     height: 100%;
-    max-height: 380px;
     object-fit: cover;
-    border-radius: 16px;
     display: block;
 }
 
 .hud-bracket {
     position: absolute;
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
     border-color: #00ffc8;
     pointer-events: none;
     z-index: 6;
 }
 
-.hud-bracket.tl { top: 12px; left: 12px; border-top: 3px solid; border-left: 3px solid; border-top-left-radius: 6px; }
-.hud-bracket.tr { top: 12px; right: 12px; border-top: 3px solid; border-right: 3px solid; border-top-right-radius: 6px; }
-.hud-bracket.bl { bottom: 12px; left: 12px; border-bottom: 3px solid; border-left: 3px solid; border-bottom-left-radius: 6px; }
-.hud-bracket.br { bottom: 12px; right: 12px; border-bottom: 3px solid; border-right: 3px solid; border-bottom-right-radius: 6px; }
+.hud-bracket.tl { top: 10px; left: 10px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 5px; }
+.hud-bracket.tr { top: 10px; right: 10px; border-top: 2.5px solid; border-right: 2.5px solid; border-top-right-radius: 5px; }
+.hud-bracket.bl { bottom: 10px; left: 10px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-bottom-left-radius: 5px; }
+.hud-bracket.br { bottom: 10px; right: 10px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 5px; }
 
 .hud-scanline {
     position: absolute;
     left: 0;
     right: 0;
-    height: 3px;
+    height: 2px;
     background: linear-gradient(90deg, transparent, #00ffc8, #38bdf8, transparent);
-    box-shadow: 0 0 16px #00ffc8, 0 0 30px rgba(0, 255, 200, 0.6);
+    box-shadow: 0 0 12px #00ffc8;
     pointer-events: none;
     z-index: 5;
     animation: hudScanAnim 2.8s ease-in-out infinite;
 }
 
 @keyframes hudScanAnim {
-    0% { top: 6%; opacity: 0.4; }
+    0% { top: 8%; opacity: 0.4; }
     50% { opacity: 1; }
-    100% { top: 92%; opacity: 0.4; }
+    100% { top: 90%; opacity: 0.4; }
 }
 
 .hud-crosshair {
@@ -536,32 +282,24 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 150px;
-    height: 150px;
+    width: 130px;
+    height: 130px;
     border: 1.5px dashed rgba(0, 255, 200, 0.35);
     border-radius: 50%;
     pointer-events: none;
     z-index: 4;
-    animation: hudRotateTarget 20s linear infinite;
-}
-
-@keyframes hudRotateTarget {
-    from { transform: translate(-50%, -50%) rotate(0deg); }
-    to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
 .hud-live-tag {
     position: absolute;
-    top: 14px;
-    left: 45px;
-    background: rgba(10, 14, 23, 0.75);
-    backdrop-filter: blur(8px);
+    top: 10px;
+    left: 38px;
+    background: rgba(10, 14, 23, 0.8);
     border: 1px solid rgba(0, 255, 200, 0.25);
-    padding: 4px 12px;
+    padding: 3px 10px;
     border-radius: 20px;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.5px;
     color: #00ffc8;
     z-index: 7;
     display: flex;
@@ -569,303 +307,385 @@
     gap: 6px;
 }
 
-/* ===== BADGES DE CLASIFICACIÓN DE SUJETO (INTERNO vs VISITANTE) ===== */
-.badge-classification {
+/* Miniatura superpuesta en la esquina inferior derecha del visor */
+.hud-snapshot-overlay {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 14, 23, 0.88);
+    border: 1px solid rgba(0, 255, 200, 0.3);
+    padding: 3px;
+    border-radius: 9px;
+}
+
+.captured-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 255, 200, 0.4);
+    background: #060b13;
+}
+
+/* Tag de estado en la parte inferior del visor */
+.hud-centinela-tag {
+    position: absolute;
+    bottom: 10px;
+    left: 38px;
+    background: rgba(10, 14, 23, 0.88);
+    border: 1px solid rgba(0, 255, 200, 0.4);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #00ffc8;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 120px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hud-centinela-tag.scanning {
+    border-color: #ffd700;
+    color: #ffd700;
+}
+
+.hud-centinela-tag.cooldown {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+.hud-centinela-tag.denied {
+    border-color: #ff4d4d;
+    color: #ff4d4d;
+}
+
+.hud-centinela-tag.off {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.centinela-radar-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00ffc8;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* ===== BOTONERA DE CÁMARA ORDENADA Y FÁCIL DE USAR ===== */
+.camera-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.btn-cam-action {
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 10px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.btn-cam-start {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.btn-cam-start:hover {
+    background: rgba(16, 185, 129, 0.28);
+    color: #ffffff;
+}
+
+.btn-cam-scan {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    color: #06101e;
+    box-shadow: 0 4px 18px rgba(0, 255, 200, 0.28);
+    font-size: 0.88rem;
+}
+.btn-cam-scan:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(0, 255, 200, 0.45);
+    color: #06101e;
+}
+
+.btn-cam-stop {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+.btn-cam-stop:hover {
+    background: rgba(239, 68, 68, 0.28);
+    color: #ffffff;
+}
+
+/* ===== BARRA RÁPIDA DE CONSULTA POR CÉDULA ===== */
+.manual-doc-bar {
+    background: rgba(10, 14, 23, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.manual-doc-bar .form-control-military {
+    padding: 8px 12px !important;
+    font-size: 0.88rem !important;
+    border-radius: 8px !important;
+    height: 38px;
+}
+
+/* ===== BOTONES ESTÁNDAR MILITARES ===== */
+.btn-military-primary {
+    background: linear-gradient(135deg, #00ffc8, #00b894);
+    border: none;
+    color: #0a0e17;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-military-primary:hover {
+    box-shadow: 0 4px 18px rgba(0, 255, 200, 0.35);
+    color: #0a0e17;
+}
+
+.btn-military-outline {
+    background: rgba(0, 255, 200, 0.05);
+    border: 1px solid rgba(0, 255, 200, 0.35);
+    color: #00ffc8;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+    font-size: 0.76rem;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-military-outline:hover {
+    background: rgba(0, 255, 200, 0.16);
+    border-color: #00ffc8;
+    color: #ffffff;
+}
+
+.btn-military-danger {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    border: none;
+    color: #ffffff;
+    font-weight: 700;
     padding: 8px 16px;
-    border-radius: 30px;
-    font-size: 0.85rem;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+/* ===== ESTADO DE VALIDACIÓN Y ALERTAS ===== */
+.status-display {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: block;
+}
+
+.status-display.waiting {
+    color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.status-display.success {
+    color: #00ffc8;
+    background: rgba(0, 255, 200, 0.1);
+    border: 1px solid rgba(0, 255, 200, 0.35);
+}
+
+.status-display.error {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+}
+
+.status-display.info {
+    color: #4fc3f7;
+    background: rgba(79, 195, 247, 0.08);
+    border: 1px solid rgba(79, 195, 247, 0.25);
+}
+
+.alert-military {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.8);
+    padding: 10px 14px;
+    font-size: 0.84rem;
+}
+
+.alert-military-success {
+    background: rgba(0, 255, 200, 0.08);
+    border: 1px solid rgba(0, 255, 200, 0.3);
+    color: #e2fdf7;
+}
+
+.alert-military-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+}
+
+.alert-military-error,
+.alert-military-danger {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    color: #fecaca;
+}
+
+/* ===== TARJETA DE EXPEDIENTE DE PERSONAL ===== */
+.personal-card {
+    background: rgba(0, 255, 200, 0.04);
+    border: 1px solid rgba(0, 255, 200, 0.18);
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.photo-frame {
+    width: 105px !important;
+    height: 125px !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+    border: 2px solid #00ffc8 !important;
+    padding: 2px !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+}
+
+.info-label {
+    color: rgba(255, 255, 255, 0.48);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+}
+
+.info-value {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.86rem;
+    margin-top: 1px;
+}
+
+/* ===== CLASIFICACIÓN Y FORMULARIOS ===== */
+.badge-classification {
+    padding: 5px 14px;
+    border-radius: 25px;
+    font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.5px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     text-transform: uppercase;
 }
 
 .badge-classification-internal {
-    background: rgba(16, 185, 129, 0.15);
-    color: #10b981;
-    border: 1.5px solid rgba(16, 185, 129, 0.4);
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.45);
 }
 
 .badge-classification-visitor {
-    background: rgba(245, 158, 11, 0.15);
-    color: #f59e0b;
-    border: 1.5px solid rgba(245, 158, 11, 0.4);
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.45);
 }
 
-/* ===== PROTOCOLO DE VISITANTE PASO 2 ===== */
+.form-control-military {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    font-size: 0.86rem !important;
+}
+
+.form-control-military:focus {
+    border-color: #00ffc8 !important;
+    box-shadow: 0 0 12px rgba(0, 255, 200, 0.18) !important;
+}
+
+.form-label-military {
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 600;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
 .visitor-protocol-box {
-    background: rgba(30, 41, 59, 0.4);
-    border: 1.5px solid rgba(245, 158, 11, 0.35);
-    border-radius: 18px;
-    padding: 22px;
-    margin-top: 15px;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    animation: fadeIn 0.4s ease;
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
 }
 
 .visitor-protocol-title {
-    color: #f59e0b;
-    font-size: 1.05rem;
+    color: #fbbf24;
+    font-size: 0.9rem;
     font-weight: 700;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
-    gap: 8px;
-}
-
-/* ===== TABS MILITARES PARA MÉTODOS DE IDENTIFICACIÓN ===== */
-.access-method-tabs {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 18px;
-    background: rgba(10, 14, 23, 0.6);
-    padding: 6px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.access-method-tab {
-    flex: 1;
-    padding: 10px 16px;
-    border-radius: 10px;
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.65);
-    font-weight: 600;
-    font-size: 0.88rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-}
-
-.access-method-tab:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.access-method-tab.active {
-    background: linear-gradient(135deg, rgba(0, 255, 200, 0.2) 0%, rgba(0, 180, 216, 0.2) 100%);
-    color: #00ffc8;
-    border: 1px solid rgba(0, 255, 200, 0.35);
-    box-shadow: 0 0 15px rgba(0, 255, 200, 0.15);
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 992px) {
-    .access-header {
-        flex-direction: column;
-        text-align: center;
-        padding: 15px 20px;
-    }
-
-        .access-header h4 {
-            font-size: 1.1rem;
-        }
-
-    .bio-card {
-        min-height: 130px;
-        padding: 20px;
-    }
-
-        .bio-card .bio-icon {
-            font-size: 2rem;
-        }
+    gap: 6px;
 }
 
 @media (max-width: 768px) {
-    .access-container {
-        padding: 10px 0;
+    .camera-actions-grid {
+        grid-template-columns: 1fr;
     }
-
-    .panel-body {
-        padding: 15px;
-    }
-
-    .personal-card {
-        padding: 15px;
-    }
-
-    .photo-frame {
-        max-height: 150px;
-        margin-bottom: 15px;
-    }
-
-    .status-display {
-        font-size: 0.9rem;
-        padding: 10px 20px;
-    }
-
-    .btn-military-primary,
-    .btn-military-outline,
-    .btn-military-danger {
-        justify-content: center;
-        text-align: center;
-        white-space: normal;
-    }
-
-    .d-flex.gap-2 {
-        flex-wrap: wrap;
-    }
-
-    .d-flex.gap-2 > .btn-military-primary,
-    .d-flex.gap-2 > .btn-military-outline,
-    .d-flex.gap-2 > .btn-military-danger {
-        flex: 1 1 auto;
-        min-width: 110px;
-    }
-
-    .method-tab-btn {
-        padding: 8px 12px;
-        font-size: 0.8rem;
-    }
-
-    .camera-container {
-        min-height: 200px;
-    }
-
-        .camera-container video {
-            max-height: 250px;
-        }
-}
-
-@media (max-width: 576px) {
-    .access-header h4 {
-        font-size: 0.95rem;
-    }
-
-    .bio-card {
-        min-height: 110px;
-        padding: 15px;
-    }
-
-        .bio-card .bio-icon {
-            font-size: 1.8rem;
-        }
-
-        .bio-card h6 {
-            font-size: 0.8rem;
-        }
-
-    .panel-header {
-        flex-direction: column;
-        gap: 8px;
-        text-align: center;
-        padding: 12px 15px;
-    }
-
-        .panel-header h5 {
-            font-size: 0.75rem;
-        }
-
-    .info-value {
-        font-size: 0.85rem;
-    }
-}
-
-/* ===== ANIMACIONES ===== */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.5;
-    }
-}
-
-.pulsing {
-    animation: pulse 1.5s ease-in-out infinite;
-}
-
-/* ===== TRANSICIÓN PARA PANELES ===== */
-.panel-military {
-    transition: all 0.3s ease;
-}
-
-    .panel-military.hidden {
-        opacity: 0;
-        transform: scale(0.95);
-        pointer-events: none;
-    }
-
-/* ===== ESTILOS ADICIONALES PARA REDUCIR TAMAÑO DE FOTO ===== */
-.photo-frame {
-    width: 120px !important;
-    height: 140px !important;
-    object-fit: cover !important;
-    border-radius: 12px !important;
-    border: 3px solid rgba(0, 255, 200, 0.2) !important;
-    padding: 4px !important;
-    background: rgba(0, 0, 0, 0.3) !important;
-    transition: all 0.3s ease !important;
-}
-
-    .photo-frame:hover {
-        border-color: #00ffc8 !important;
-        box-shadow: 0 0 25px rgba(0, 255, 200, 0.15) !important;
-    }
-
-/* Ajustar el contenedor de la foto */
-.personal-card .col-md-3 {
-    max-width: 150px;
-    flex: 0 0 150px;
-}
-
-.personal-card .col-md-9 {
-    flex: 1;
-    max-width: calc(100% - 150px);
-}
-
-/* Ajustes responsivos */
-@media (max-width: 768px) {
-    .photo-frame {
-        width: 200px !important;
-        height: 250px !important;
-    }
-
-    .personal-card .col-md-3 {
-        max-width: 120px;
-        flex: 0 0 120px;
-    }
-
-    .personal-card .col-md-9 {
-        max-width: calc(100% - 120px);
-    }
-}
-
-@media (max-width: 576px) {
-    .photo-frame {
-        width: 80px !important;
-        height: 100px !important;
-    }
-
-    .personal-card .col-md-3 {
-        max-width: 100px;
-        flex: 0 0 100px;
-    }
-
-    .personal-card .col-md-9 {
-        max-width: calc(100% - 100px);
+    .method-tabs-grid {
+        grid-template-columns: 1fr;
     }
 }

@@ -1,4 +1,4 @@
-// ========================================================
+﻿// ========================================================
 // CONTROL DE ACCESO MILITAR - SISTEMA BIOMÉTRICO WEBRTC
 // Batallón de Drones • Módulo Táctico
 // ========================================================
@@ -227,6 +227,9 @@ function iniciarCamara() {
         // Restaurar snapshot previo si existe
         restaurarSnapshotVisual();
 
+        // Iniciar ciclo de vigilancia automática centinela
+        iniciarCicloCentinela();
+
         console.log('✅ Sensor biométrico conectado correctamente');
     })
     .catch(function (error) {
@@ -251,6 +254,9 @@ function iniciarCamara() {
 
 // ===== DETENER SENSOR DE CÁMARA =====
 function detenerCamara() {
+    detenerCicloCentinela();
+    actualizarHudCentinelaVisual('off', 'CENTINELA DETENIDO: Cámara en reposo');
+
     if (stream) {
         stream.getTracks().forEach(track => track.stop());
         stream = null;
@@ -462,7 +468,8 @@ function capturarYValidarFacial() {
         return;
     }
 
-    // Sonido táctico de escaneo inicial
+    // Bloquear centinela mientras se ejecuta escaneo manual
+    centinelaEstaEscaneando = true;
     sonarTactico('scan');
 
     // UI Militar: Modal de progreso táctico con Anti-Spoofing
@@ -549,11 +556,228 @@ function capturarYValidarFacial() {
     }, 350);
 }
 
+// ========================================================
+// SISTEMA CENTINELA AUTOMÁTICO (ESCÁNER EN VIVO MANOS LIBRES)
+// Reconoce automáticamente a la persona que se para frente
+// al lente sin que el guardia deba oprimir botones.
+// ========================================================
+let modoCentinelaActivo = sessionStorage.getItem('batallon_centinela_auto') === 'true'; // Modo manual por defecto para control preciso
+let centinelaIntervalId = null;
+let centinelaCanvas = null;
+let centinelaPrevFrame = null;
+let centinelaEstaEscaneando = false;
+let centinelaCooldownHasta = 0;
+let framesPresenciaEstable = 0;
+
+function toggleModoCentinela(activado) {
+    modoCentinelaActivo = activado;
+    sessionStorage.setItem('batallon_centinela_auto', activado ? 'true' : 'false');
+    actualizarHudCentinelaVisual();
+
+    if (modoCentinelaActivo) {
+        sonarTactico('scan');
+        if (stream && stream.active) {
+            iniciarCicloCentinela();
+        }
+    } else {
+        detenerCicloCentinela();
+        actualizarHudCentinelaVisual('off', 'CENTINELA DESACTIVADO (Modo manual)');
+    }
+}
+
+function actualizarHudCentinelaVisual(estado, texto) {
+    const tag = document.getElementById('hudCentinelaTag');
+    const txt = document.getElementById('hudCentinelaTexto');
+    const chk = document.getElementById('chkModoCentinela');
+
+    if (chk) chk.checked = modoCentinelaActivo;
+
+    if (!tag) return;
+
+    tag.classList.remove('scanning', 'cooldown', 'denied', 'off');
+
+    if (!modoCentinelaActivo) {
+        tag.classList.add('off');
+        if (txt) txt.textContent = 'CENTINELA MANUAL: Presione Escanear';
+        return;
+    }
+
+    if (!stream || !stream.active) {
+        tag.classList.add('off');
+        if (txt) txt.textContent = 'CENTINELA EN ESPERA: Encienda la cámara';
+        return;
+    }
+
+    if (estado === 'scanning') {
+        tag.classList.add('scanning');
+        if (txt) txt.textContent = texto || '🎯 IDENTIFICANDO EN VIVO...';
+    } else if (estado === 'cooldown') {
+        tag.classList.add('cooldown');
+        if (txt) txt.textContent = texto || '⏳ ACCESO PROCESADO';
+    } else if (estado === 'denied') {
+        tag.classList.add('denied');
+        if (txt) txt.textContent = texto || '⛔ SUJETO NO AUTORIZADO';
+    } else {
+        if (txt) txt.textContent = texto || '🟢 CENTINELA VIGILANDO: Sensor listo';
+    }
+}
+
+function iniciarCicloCentinela() {
+    detenerCicloCentinela();
+    if (!modoCentinelaActivo) return;
+
+    if (!centinelaCanvas) {
+        centinelaCanvas = document.createElement('canvas');
+        centinelaCanvas.width = 80;
+        centinelaCanvas.height = 60;
+    }
+
+    centinelaPrevFrame = null;
+    framesPresenciaEstable = 0;
+    actualizarHudCentinelaVisual('idle', '🟢 CENTINELA VIGILANDO: Sensor listo');
+
+    centinelaIntervalId = setInterval(tickCicloCentinela, 350);
+}
+
+function detenerCicloCentinela() {
+    if (centinelaIntervalId) {
+        clearInterval(centinelaIntervalId);
+        centinelaIntervalId = null;
+    }
+    centinelaPrevFrame = null;
+    framesPresenciaEstable = 0;
+}
+
+function tickCicloCentinela() {
+    if (!stream || !stream.active || !modoCentinelaActivo) return;
+    if (centinelaEstaEscaneando) return;
+
+    // Verificar si estamos en tiempo de enfriamiento (cooldown tras un acceso reciente)
+    const ahora = Date.now();
+    if (ahora < centinelaCooldownHasta) {
+        const segRestantes = Math.ceil((centinelaCooldownHasta - ahora) / 1000);
+        actualizarHudCentinelaVisual('cooldown', `⏳ CENTINELA EN ESPERA (${segRestantes}s)...`);
+        return;
+    }
+
+    const el = getCamElements();
+    if (!el.video || el.video.readyState < 2) return;
+
+    try {
+        const ctx = centinelaCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(el.video, 0, 0, 80, 60);
+        const imgData = ctx.getImageData(0, 0, 80, 60).data;
+
+        // Analizar luminancia media y diferencia de movimiento
+        let lumaTotal = 0;
+        let diffPix = 0;
+        const total = 80 * 60;
+
+        for (let i = 0; i < imgData.length; i += 4) {
+            const r = imgData[i];
+            const g = imgData[i + 1];
+            const b = imgData[i + 2];
+            const luma = (r * 299 + g * 587 + b * 114) / 1000;
+            lumaTotal += luma;
+
+            if (centinelaPrevFrame) {
+                const pr = centinelaPrevFrame[i];
+                const pg = centinelaPrevFrame[i + 1];
+                const pb = centinelaPrevFrame[i + 2];
+                const delta = Math.abs(r - pr) + Math.abs(g - pg) + Math.abs(b - pb);
+                if (delta > 38) {
+                    diffPix++;
+                }
+            }
+        }
+
+        const lumaMedia = lumaTotal / total;
+        const pctMovimiento = centinelaPrevFrame ? (diffPix / total) * 100 : 0;
+        centinelaPrevFrame = new Uint8ClampedArray(imgData);
+
+        // Si la luz es muy baja (lente tapado o habitación a oscuras)
+        if (lumaMedia < 25) {
+            actualizarHudCentinelaVisual('idle', '⚠️ LUZ INSUFICIENTE EN EL SENSOR');
+            framesPresenciaEstable = 0;
+            return;
+        }
+
+        // Si una persona se para frente al sensor:
+        // Rango de presencia humana: 0.6% a 32% de micro-movimiento natural
+        if (pctMovimiento >= 0.6 && pctMovimiento <= 32.0) {
+            framesPresenciaEstable++;
+        } else if (pctMovimiento > 32.0) {
+            // Movimiento muy acelerado (persona pasando de largo)
+            framesPresenciaEstable = 0;
+            actualizarHudCentinelaVisual('scanning', '🎯 SUJETO EN MOVIMIENTO: Deténgase frente al sensor...');
+            return;
+        } else {
+            // Fondo estático sin cambios
+            framesPresenciaEstable = Math.max(0, framesPresenciaEstable - 1);
+        }
+
+        // Si el sujeto se estabiliza por al menos 2 lecturas (~700ms), disparar validación automática
+        if (framesPresenciaEstable >= 2) {
+            framesPresenciaEstable = 0;
+            ejecutarValidacionCentinelaAutomatica();
+        } else {
+            actualizarHudCentinelaVisual('idle', '🟢 CENTINELA VIGILANDO: Sensor listo');
+        }
+    } catch (e) {
+        console.error('Error en centinela:', e);
+    }
+}
+
+function ejecutarValidacionCentinelaAutomatica() {
+    if (centinelaEstaEscaneando || Date.now() < centinelaCooldownHasta) return;
+
+    centinelaEstaEscaneando = true;
+    actualizarHudCentinelaVisual('scanning', '🎯 SUJETO DETECTADO: IDENTIFICANDO EN VIVO...');
+    sonarTactico('scan');
+
+    // 1. Fotograma 1
+    const frame1 = obtenerFotogramaDataUrl();
+    if (!frame1) {
+        centinelaEstaEscaneando = false;
+        return;
+    }
+
+    const el = getCamElements();
+    if (el.imgCaptura) {
+        el.imgCaptura.src = frame1;
+        el.imgCaptura.classList.add('has-image');
+        el.imgCaptura.style.borderColor = '#00ffc8';
+        el.imgCaptura.style.boxShadow = '0 0 16px rgba(0, 255, 200, 0.45)';
+    }
+    if (el.hfImagen) el.hfImagen.value = frame1;
+    ultimaCapturaBase64 = frame1;
+
+    // 2. Fotograma 2 a 350ms para prueba de vida biológica
+    setTimeout(function () {
+        const frame2 = obtenerFotogramaDataUrl();
+        const currentEl = getCamElements();
+        if (frame2 && currentEl.hfImagenSegunda) {
+            currentEl.hfImagenSegunda.value = frame2;
+        }
+
+        actualizarHudCentinelaVisual('scanning', '🛡️ COTEJANDO BIOMETRÍA EN BASE MILITAR...');
+        sonarTactico('scan');
+
+        // 3. Disparar postback en segundo plano hacia el servidor ASP.NET
+        if (currentEl.btnValidar) {
+            currentEl.btnValidar.click();
+        } else {
+            centinelaEstaEscaneando = false;
+        }
+    }, 350);
+}
+
 // ===== MANEJADOR TRAS COMPLETARSE UN ASYNC POSTBACK (UpdatePanel) =====
 function onPostbackCompleto(sender, args) {
     console.log('🔄 UpdatePanel ciclo completado');
+    centinelaEstaEscaneando = false;
 
-    // 1. Cerrar diálogo de carga de escaneo
+    // 1. Cerrar diálogo de carga de escaneo manual si estuviera visible
     if (typeof Swal !== 'undefined' && Swal.isVisible()) {
         const title = Swal.getTitle();
         if (title && (title.textContent.includes('Escaneando') || title.textContent.includes('Prueba de Vida'))) {
@@ -561,7 +785,35 @@ function onPostbackCompleto(sender, args) {
         }
     }
 
-    // 2. Re-asociar el stream activo a la nueva etiqueta <video> del DOM
+    // 2. Evaluar resultado para definir cooldown inteligente
+    const statusResult = document.getElementById('statusResultado');
+    const textoResult = statusResult ? (statusResult.textContent || '').toLowerCase() : '';
+    const lblEst = document.getElementById('lblEstado') || document.querySelector('[id$="lblEstado"]');
+    const textoEst = lblEst ? (lblEst.textContent || '').toLowerCase() : '';
+    const combinado = textoResult + ' ' + textoEst;
+
+    const esExitoso = combinado.includes('autorizado') || combinado.includes('concedida') || combinado.includes('éxito') || combinado.includes('registrada');
+    const esDenegado = combinado.includes('denegado') || combinado.includes('rechazado') || combinado.includes('alerta') || combinado.includes('no autorizado') || combinado.includes('error') || combinado.includes('sin coincidencia');
+
+    // Tiempo de enfriamiento para dar tiempo a pasar (6s) o retirarse/consultar (4s)
+    const tiempoCooldownMs = esExitoso ? 12000 : 5000;
+    centinelaCooldownHasta = Date.now() + tiempoCooldownMs;
+
+    if (esExitoso) {
+        actualizarHudCentinelaVisual('cooldown', '✅ ACCESO AUTORIZADO: Pase adelante');
+    } else if (esDenegado) {
+        actualizarHudCentinelaVisual('denied', '⛔ ACCESO DENEGADO: Verifique credenciales');
+    } else {
+        actualizarHudCentinelaVisual('cooldown', `⏳ ESPERA DE DESPEJE (${tiempoCooldownMs / 1000}s)`);
+    }
+
+    setTimeout(function () {
+        if (!centinelaEstaEscaneando && Date.now() >= centinelaCooldownHasta) {
+            actualizarHudCentinelaVisual('idle', '🟢 CENTINELA VIGILANDO: Sensor listo');
+        }
+    }, tiempoCooldownMs);
+
+    // 3. Re-asociar el stream activo a la nueva etiqueta <video> del DOM
     if (stream && stream.active) {
         const el = getCamElements();
         if (el.video) {
@@ -578,15 +830,15 @@ function onPostbackCompleto(sender, args) {
             el.cameraPlaceholder.style.display = 'none';
         }
         if (el.estadoCamara) {
-            el.estadoCamara.textContent = '✅ Sensor biométrico activo';
+            el.estadoCamara.textContent = '✅ Sensor biométrico activo (Centinela)';
             el.estadoCamara.style.color = '#00ffc8';
         }
     }
 
-    // 3. Restaurar la snapshot reciente en la miniatura
+    // 4. Restaurar la snapshot reciente en la miniatura
     restaurarSnapshotVisual();
 
-    // 4. Refrescar lista de cámaras en caso de re-renderizado
+    // 5. Refrescar lista de cámaras en caso de re-renderizado
     listarDispositivosCamara(false);
 }
 
@@ -616,6 +868,11 @@ function inicializarEventosGlobales() {
 
     // Detectar dispositivos de cámara conectados (Integrada / USB)
     listarDispositivosCamara(false);
+
+    // Inicializar visual de switch Centinela
+    const chk = document.getElementById('chkModoCentinela');
+    if (chk) chk.checked = modoCentinelaActivo;
+    actualizarHudCentinelaVisual();
 
     // Escuchar cuando se conecta o desconecta una cámara USB en caliente
     if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
@@ -654,6 +911,13 @@ function inicializarEventosGlobales() {
             console.log('✅ PageRequestManager listener registrado');
         }
     }
+
+    // Auto-arranque del sensor si Centinela está activo
+    if (!stream || !stream.active) {
+        setTimeout(function () {
+            iniciarCamara();
+        }, 500);
+    }
 }
 
 // Inicialización en DOMContentLoaded
@@ -679,4 +943,4 @@ window.addEventListener('load', function () {
     }
 });
 
-console.log('🎯 Módulo ControlAcceso.js cargado correctamente.');
+console.log('🎯 Módulo ControlAcceso.js con Centinela Automático cargado correctamente.');

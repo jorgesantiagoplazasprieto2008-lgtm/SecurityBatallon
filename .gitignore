@@ -3,34 +3,39 @@
 *.user
 *.suo
 
-# Archivos de compilación
+# Archivos de compilación .NET
 bin/
 obj/
+*.rsp
 
-# Arquitecturas
+# Arquitecturas y binarios
 x64/
 x86/
-
-# Dependencias NuGet locales
 packages/
-
-# Runtime nativo
 runtimes/
-
-# Archivos comprimidos
 *.zip
-
-# Archivos binarios
 *.dll
 *.exe
 
-# Visual Studio Code
+# Editores / IDEs
 .vscode/
-
-# IntelliJ / JetBrains
 .idea/
 *.iml
 
-# Archivos temporales
+# Archivos temporales y logs
 *.tmp
 *.log
+
+# Python / Microservicio Biométrico DeepFace
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# Caché de vectores y modelos autogenerados en tiempo de ejecución
+*.pkl
+*.npz
+ProyectoIndividual/EvidenciaForense/

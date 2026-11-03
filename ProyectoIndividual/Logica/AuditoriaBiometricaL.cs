@@ -67,7 +67,7 @@ namespace ProyectoIndividual.Logica
                     Fecha = DateTime.Now,
                     IdUsuarioOperador = idUsuarioOperador > 0 ? idUsuarioOperador : 1,
                     DocumentoEvaluado = documentoEvaluado,
-                    MetodoValidacion = "FACIAL_LBPH",
+                    MetodoValidacion = (resultado.Distancia <= 2.0 && resultado.Confianza > 0) ? "FACIAL_DEEPFACE" : "FACIAL_LBPH",
                     ResultadoValidacion = tipoResultado,
                     PruebaDeVidaSuperada = resultado.PruebaDeVidaSuperada,
                     IndiceVida = resultado.IndiceVida,

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Web;
 using System.Web.Script.Serialization;
@@ -426,6 +426,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
 
                 // Invocar motor lógico con distinción de tipo de personal y estados
                 ResultadoAccesoPersonal res = controlAccesoL.ProcesarAccesoPersonalConEstados(docLimpio, 1, idOperador);
+                bool mantenerBiometrico = pnlBiometrico.Visible;
 
                 // CASO 1: NO EXISTE EN BASE DE DATOS DE PERSONAL
                 // Se permite a la guardia registrar su ingreso como Visitante Temporal no registrado (Paso 2)
@@ -434,7 +435,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
                     panelResultado.Visible = false;
                     pnlSinDatos.Visible = false;
                     pnlDetallesValidacion.Visible = true;
-                    pnlBiometrico.Visible = false;
+                    pnlBiometrico.Visible = mantenerBiometrico;
 
                     // Abrir protocolo Paso 2 para Visitante Temporal
                     pnlPaso2Visitante.Visible = true;
@@ -471,7 +472,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
                     panelResultado.Visible = true;
                     pnlSinDatos.Visible = false;
                     pnlDetallesValidacion.Visible = true;
-                    pnlBiometrico.Visible = false;
+                    pnlBiometrico.Visible = mantenerBiometrico;
                     pnlPaso2Visitante.Visible = false;
 
                     badgeClasificacion.Visible = true;
@@ -503,7 +504,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
                     panelResultado.Visible = true;
                     pnlSinDatos.Visible = false;
                     pnlDetallesValidacion.Visible = true;
-                    pnlBiometrico.Visible = false;
+                    pnlBiometrico.Visible = mantenerBiometrico;
                     pnlPaso2Visitante.Visible = true;
 
                     txtVisitanteCedula.Text = res.Persona.CedulaCivil ?? res.Persona.CedulaMilitar ?? docLimpio;
@@ -536,7 +537,7 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 panelResultado.Visible = true;
                 pnlSinDatos.Visible = false;
                 pnlDetallesValidacion.Visible = true;
-                pnlBiometrico.Visible = false;
+                pnlBiometrico.Visible = mantenerBiometrico;
                 pnlPaso2Visitante.Visible = false;
 
                 badgeClasificacion.Visible = true;
@@ -588,6 +589,25 @@ namespace ProyectoIndividual.Vista.Monitoreo
                     RegistrarEventoAuditoria("CONTROL_ACCESO", "SALIDA_REGISTRADA",
                         $"Salida registrada para {res.Persona.NombreCompleto} ({docLimpio}) vía {metodoValidacion}. Permanencia: {res.TiempoPermanenciaTexto}. Estado: FUERA");
                 }
+
+                string confTexto = (confianza.HasValue && confianza.Value > 0) ? $" ({confianza.Value:P0} coincidencia)" : "";
+                string safeNombre = HttpUtility.JavaScriptStringEncode(res.Persona.NombreCompleto ?? docLimpio);
+                string safeMov = HttpUtility.JavaScriptStringEncode(res.NuevoMovimiento ?? "ACCESO");
+                string toastScript = $@"
+                    if (typeof Swal !== 'undefined') {{
+                        Swal.fire({{
+                            icon: 'success',
+                            title: '✅ {safeMov} AUTORIZADA',
+                            html: '<strong>{safeNombre}</strong><br/><span style=""color:#00ffc8;font-size:0.9rem;"">Documento: {HttpUtility.JavaScriptStringEncode(docLimpio)}{confTexto}</span>',
+                            timer: 2800,
+                            timerProgressBar: true,
+                            showConfirmButton: false,
+                            background: '#0a0e17',
+                            color: '#ffffff'
+                        }});
+                    }}
+                ";
+                ScriptManager.RegisterStartupScript(this, GetType(), "ConfirmacionAccesoExito", toastScript, true);
 
                 ForzarVisibilidadPaneles();
                 UpdatePanelPrincipal.Update();
@@ -736,10 +756,33 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 lblTipoPersonal.Text = persona.TipoPersonal?.Nombre ?? "N/A";
                 lblRango.Text = persona.Rango?.Nombre ?? "N/A";
 
-                // Cargar fotografía
+                // Cargar fotografía (busca en ~/imagenes, luego en ~/CapturasFaciales/{cedula}, o captura actual)
+                string docFoto = (persona.CedulaCivil ?? persona.CedulaMilitar ?? "").Trim();
+                string dirCapturas = !string.IsNullOrEmpty(docFoto) ? Server.MapPath("~/CapturasFaciales/" + docFoto) : null;
                 if (!string.IsNullOrEmpty(persona.Foto) && File.Exists(Server.MapPath("~/imagenes/" + persona.Foto)))
                 {
                     imgFoto.ImageUrl = "~/imagenes/" + persona.Foto;
+                }
+                else if (!string.IsNullOrEmpty(dirCapturas) && Directory.Exists(dirCapturas))
+                {
+                    string[] archivos = Directory.GetFiles(dirCapturas, "*.*");
+                    if (archivos.Length > 0)
+                    {
+                        string nombreArchivo = Path.GetFileName(archivos[0]);
+                        imgFoto.ImageUrl = "~/CapturasFaciales/" + docFoto + "/" + nombreArchivo;
+                    }
+                    else if (!string.IsNullOrEmpty(hfImagenBase64.Value))
+                    {
+                        imgFoto.ImageUrl = hfImagenBase64.Value;
+                    }
+                    else
+                    {
+                        imgFoto.ImageUrl = "https://placehold.co/200x200/1a1a2e/00ffc8?text=Sin+Foto";
+                    }
+                }
+                else if (!string.IsNullOrEmpty(hfImagenBase64.Value))
+                {
+                    imgFoto.ImageUrl = hfImagenBase64.Value;
                 }
                 else
                 {
@@ -837,7 +880,9 @@ namespace ProyectoIndividual.Vista.Monitoreo
                         text: '{safeMsg}',
                         confirmButtonColor: '#00ffc8',
                         background: '#0a0e17',
-                        color: '#ffffff'
+                        color: '#ffffff',
+                        timer: 3500,
+                        timerProgressBar: true
                     }});
                 }}
             ";
@@ -952,7 +997,9 @@ namespace ProyectoIndividual.Vista.Monitoreo
                         confirmButtonText: 'ENTENDIDO / PROTOCOLO MILITAR',
                         confirmButtonColor: '#ff4d4d',
                         background: '#0a0e17',
-                        color: '#ffffff'
+                        color: '#ffffff',
+                        timer: 4500,
+                        timerProgressBar: true
                     }});
                 }}
             ";

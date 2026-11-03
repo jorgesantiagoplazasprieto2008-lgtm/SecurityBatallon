@@ -3,104 +3,93 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="../Statics/CSS/ControlAcceso.css" rel="stylesheet" />
-    <style>
-        .method-tab-btn {
-            background: rgba(15, 23, 42, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.7);
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-        }
-        .method-tab-btn:hover {
-            color: #ffffff;
-            background: rgba(30, 41, 59, 0.9);
-            border-color: rgba(0, 255, 200, 0.3);
-        }
-        .method-tab-btn.active {
-            background: linear-gradient(135deg, rgba(0, 255, 200, 0.2) 0%, rgba(0, 180, 216, 0.2) 100%);
-            border-color: #00ffc8;
-            color: #00ffc8;
-            box-shadow: 0 0 15px rgba(0, 255, 200, 0.2);
-        }
-        .captured-thumb {
-            width: 80px;
-            height: 80px;
-            border-radius: 10px;
-            object-fit: cover;
-            border: 1.5px solid rgba(0, 255, 200, 0.4);
-            background: rgba(10, 14, 23, 0.8);
-        }
-    </style>
+    <link href="../Statics/CSS/ControlAcceso.css?v=2.1" rel="stylesheet" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
 
     <!-- ScriptManager requerido para UpdatePanel -->
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
-    <script src='<%= ResolveUrl("~/Vista/Statics/JS/ControlAcceso.js") %>'></script>
+    <script src='<%= ResolveUrl("~/Vista/Statics/JS/ControlAcceso.js?v=2.1") %>'></script>
     
-    <div class="container access-container">
+    <div class="container-fluid access-container">
         <div class="row justify-content-center">
-            <div class="col-lg-12">
+            <div class="col-12">
 
-                <div class="access-card">
+                <!-- ===== UPDATE PANEL PRINCIPAL ===== -->
+                <asp:UpdatePanel ID="UpdatePanelPrincipal" runat="server" UpdateMode="Conditional">
+                    <ContentTemplate>
 
-                    <!-- ===== ENCABEZADO TÁCTICO MILITAR ===== -->
-                    <div class="access-header">
-                        <h4>
-                            <i class="bi bi-shield-check text-info"></i>
-                            CONTROL DE ACCESO MILITAR &bull; BATALLÓN DE DRONES
-                        </h4>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="header-badge">
-                                <i class="bi bi-clock me-1"></i>
-                                <asp:Label ID="lblFechaHora" runat="server" Text="Cargando..." />
-                            </span>
-                        </div>
-                    </div>
+                        <div class="access-card">
 
-                    <div class="card-body p-4">
+                            <!-- ===== BARRA SUPERIOR COMPACTA: TÍTULO + ESTADO BIOMÉTRICO + RELOJ ===== -->
+                            <div class="access-header">
+                                <h4>
+                                    <i class="bi bi-shield-check text-info"></i>
+                                    CONTROL DE ACCESO MILITAR &bull; BATALLÓN DE DRONES
+                                </h4>
 
-                        <!-- ===== UPDATE PANEL PRINCIPAL ===== -->
-                        <asp:UpdatePanel ID="UpdatePanelPrincipal" runat="server" UpdateMode="Conditional">
-                            <ContentTemplate>
+                                <div class="header-toolbar">
+                                    <!-- Estado de Base Biométrica y botones rápidos -->
+                                    <div class="biometric-sync-pill" title="Estado del motor biométrico ArcFace + LBPH">
+                                        <i class="bi bi-cpu-fill"></i>
+                                        <asp:Label ID="lblEstadoEntrenamiento" runat="server" Text="Biometría lista" />
+                                    </div>
 
-                                <div class="row g-4">
+                                    <asp:Button ID="btnSincronizarFotos" runat="server"
+                                        CssClass="btn btn-sm btn-military-outline py-1 px-2"
+                                         Style="font-size: 0.72rem;"
+                                        Text="🔄 Sincronizar Base"
+                                        ToolTip="Sincronizar fotos del personal con el motor biométrico"
+                                        OnClick="btnSincronizarFotos_Click"
+                                        UseSubmitBehavior="false" />
+
+                                    <asp:Button ID="btnEntrenarModelo" runat="server"
+                                        CssClass="btn btn-sm btn-military-outline py-1 px-2"
+                                        Style="font-size: 0.72rem;"
+                                        Text="⚡ Calibrar"
+                                        ToolTip="Re-entrenar modelo local"
+                                        OnClick="btnEntrenarModelo_Click"
+                                        UseSubmitBehavior="false" />
+
+                                    <span class="header-badge">
+                                        <i class="bi bi-clock me-1"></i>
+                                        <asp:Label ID="lblFechaHora" runat="server" Text="Cargando..." />
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="card-body p-2 px-3">
+
+                                <div class="row g-2">
 
                                     <!-- ======================================================== -->
-                                    <!-- COLUMNA IZQUIERDA: CONSOLA DE IDENTIFICACIÓN & ESCANEO   -->
+                                    <!-- COLUMNA IZQUIERDA: CÁMARA Y CONTROLES DE IDENTIFICACIÓN   -->
                                     <!-- ======================================================== -->
                                     <div class="col-lg-6">
 
-                                        <!-- MÉTODOS DE ENTRADA / TABS -->
-                                        <div class="panel-military">
+                                        <div class="panel-military mb-0">
                                             <div class="panel-header">
-                                                <h5><i class="bi bi-person-bounding-box"></i>MODALIDAD DE IDENTIFICACIÓN</h5>
+                                                <h5><i class="bi bi-camera-video-fill"></i>1. TERMINAL DE IDENTIFICACIÓN</h5>
                                                 <span class="panel-status active" id="statusMetodo">
-                                                    <i class="bi bi-broadcast"></i>Consola Lista
+                                                    <i class="bi bi-broadcast"></i>Sensor Listo
                                                 </span>
                                             </div>
+
                                             <div class="panel-body">
 
-                                                <div class="d-flex gap-2 mb-3">
+                                                <!-- PESTAÑAS DE MODO DE ACCESO (3 BOTONES ORDENADOS) -->
+                                                <div class="method-tabs-grid">
                                                     <asp:LinkButton ID="btnReconocimientoFacial" runat="server"
-                                                        CssClass="method-tab-btn flex-fill justify-content-center"
+                                                        CssClass="method-tab-btn active"
                                                         OnClick="btnReconocimientoFacial_Click"
                                                         CausesValidation="false">
-                                                        <i class="bi bi-camera-video-fill"></i>
-                                                        <span>Escaneo Facial en Vivo</span>
+                                                        <i class="bi bi-person-bounding-box"></i>
+                                                        <span>Escaneo Facial</span>
                                                     </asp:LinkButton>
 
                                                     <asp:LinkButton ID="btnValidarDocumento" runat="server"
-                                                        CssClass="method-tab-btn flex-fill justify-content-center"
+                                                        CssClass="method-tab-btn"
                                                         OnClick="btnValidarDocumento_Click"
                                                         CausesValidation="false">
                                                         <i class="bi bi-person-vcard-fill"></i>
@@ -108,152 +97,126 @@
                                                     </asp:LinkButton>
 
                                                     <asp:LinkButton ID="btnHuella" runat="server"
-                                                        CssClass="method-tab-btn justify-content-center"
+                                                        CssClass="method-tab-btn"
                                                         OnClick="btnHuella_Click"
                                                         CausesValidation="false"
                                                         ToolTip="Validación por Huella Digital">
                                                         <i class="bi bi-fingerprint"></i>
+                                                        <span>Huella</span>
                                                     </asp:LinkButton>
                                                 </div>
 
-                                                <!-- PANEL BIOMÉTRICO (CÁMARA HUD TÁCTICA) -->
+                                                <!-- PANEL BIOMÉTRICO (CÁMARA HUD + BOTONES PRINCIPALES VISIBLES) -->
                                                 <asp:Panel ID="pnlBiometrico" runat="server" ClientIDMode="Static">
-                                                    
-                                                    <!-- SELECTOR DE FUENTE DE CÁMARA (INTEGRADA vs USB) -->
-                                                    <div class="camera-device-selector mb-3 p-2 rounded" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 255, 200, 0.25); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-                                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                                            <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 240px;">
-                                                                <i class="bi bi-camera-video-fill" style="color: #00ffc8; font-size: 1.15rem;"></i>
-                                                                <div style="flex: 1;">
-                                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                                        <label for="cboDispositivosCamara" class="small fw-bold text-light m-0">
-                                                                            Sensor Óptico:
-                                                                        </label>
-                                                                        <span id="badgeTipoCamara" class="badge" style="background: rgba(0, 255, 200, 0.15); color: #00ffc8; border: 1px solid rgba(0, 255, 200, 0.3); font-size: 0.72rem;">
-                                                                            Auto
-                                                                        </span>
-                                                                    </div>
-                                                                    <select id="cboDispositivosCamara" class="form-select form-select-sm form-select-military" style="background: rgba(10, 14, 23, 0.95); color: #ffffff; border-color: rgba(0, 255, 200, 0.35); font-size: 0.85rem;" onchange="cambiarDispositivoCamara(this.value)">
-                                                                        <option value="">🔍 Detectando cámaras (Integrada / USB)...</option>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                            <div>
-                                                                <button type="button" class="btn btn-sm btn-military-outline" style="white-space: nowrap; font-size: 0.82rem; padding: 6px 12px;" onclick="listarDispositivosCamara(true)" title="Volver a buscar cámaras conectadas por USB">
-                                                                    <i class="bi bi-arrow-repeat"></i> Detectar USB
-                                                                </button>
-                                                            </div>
+
+                                                    <!-- BARRA COMPACTA DE SELECCIÓN DE CÁMARA + SWITCH CENTINELA -->
+                                                    <div class="camera-top-bar">
+                                                        <div class="camera-select-group">
+                                                            <i class="bi bi-webcam-fill" style="color: #00ffc8; font-size: 0.95rem;"></i>
+                                                            <select id="cboDispositivosCamara" class="form-select form-select-sm form-select-military" onchange="cambiarDispositivoCamara(this.value)">
+                                                                <option value="">Detectando cámaras...</option>
+                                                            </select>
+                                                            <span id="badgeTipoCamara" class="badge d-none d-xl-inline-block" style="background: rgba(0, 255, 200, 0.12); color: #00ffc8; border: 1px solid rgba(0, 255, 200, 0.3); font-size: 0.65rem;">
+                                                                Auto
+                                                            </span>
+                                                            <button type="button" class="btn btn-sm btn-military-outline py-1 px-2" onclick="listarDispositivosCamara(true)" title="Buscar cámaras USB">
+                                                                <i class="bi bi-usb-symbol"></i>
+                                                            </button>
+                                                        </div>
+
+                                                        <div class="form-check form-switch centinela-switch-box m-0" title="Activa o desactiva el escaneo automático sin oprimir botones">
+                                                            <input class="form-check-input m-0" type="checkbox" id="chkModoCentinela" onchange="toggleModoCentinela(this.checked)" style="cursor: pointer; width: 2em; height: 1.05em;">
+                                                            <label class="form-check-label" for="chkModoCentinela">
+                                                                <i class="bi bi-radar"></i> AUTO-CENTINELA
+                                                            </label>
                                                         </div>
                                                     </div>
 
-                                                    <!-- VISOR HUD DE CÁMARA MILITAR -->
-                                                    <div class="hud-camera-container mb-3" id="cameraBox">
-                                                        <!-- Esquinas HUD -->
+                                                    <!-- VISOR DE CÁMARA COMPACTO CON MINIATURA INTEGRADA -->
+                                                    <div class="hud-camera-container" id="cameraBox">
                                                         <div class="hud-bracket tl"></div>
                                                         <div class="hud-bracket tr"></div>
                                                         <div class="hud-bracket bl"></div>
                                                         <div class="hud-bracket br"></div>
 
-                                                        <!-- Retícula y Rayo Escáner -->
                                                         <div class="hud-crosshair"></div>
                                                         <div class="hud-scanline"></div>
 
-                                                        <!-- Tag en Vivo -->
                                                         <div class="hud-live-tag">
                                                             <span class="pulse-dot"></span>
-                                                            <span>ESCÁNER FACIAL MILITAR</span>
+                                                            <span>VISOR BIOMÉTRICO</span>
+                                                        </div>
+
+                                                        <div id="hudCentinelaTag" class="hud-centinela-tag off">
+                                                            <span class="centinela-radar-pulse"></span>
+                                                            <span id="hudCentinelaTexto">MODO MANUAL: Presione Escanear</span>
                                                         </div>
 
                                                         <video id="video" autoplay playsinline muted></video>
                                                         <canvas id="canvas" style="display: none;"></canvas>
 
-                                                        <div class="camera-placeholder text-center p-4" id="cameraPlaceholder">
-                                                            <i class="bi bi-camera-video-off display-4 text-muted d-block mb-2"></i>
-                                                            <p class="text-light fw-bold m-0">Cámara del equipo en reposo</p>
-                                                            <small class="text-muted">Presione "Iniciar Cámara" para activar el sensor biométrico WebRTC</small>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- BARRA DE ACCIÓN TÁCTICA DE CÁMARA -->
-                                                    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-                                                        <div class="d-flex gap-2">
-                                                            <button type="button" class="btn btn-military-primary" onclick="iniciarCamara()">
-                                                                <i class="bi bi-play-fill"></i> Iniciar
-                                                            </button>
-                                                            <button type="button" class="btn btn-military-danger" onclick="detenerCamara()">
-                                                                <i class="bi bi-stop-fill"></i> Detener
-                                                            </button>
+                                                        <div class="camera-placeholder text-center p-3" id="cameraPlaceholder">
+                                                            <i class="bi bi-camera-video-off fs-2 text-muted d-block mb-1"></i>
+                                                            <p class="text-light fw-bold m-0" style="font-size: 0.85rem;">Cámara en espera</p>
+                                                            <small class="text-muted" style="font-size: 0.74rem;">Presione "1. Encender" para activar el video</small>
                                                         </div>
 
-                                                        <div>
-                                                            <button type="button" class="btn btn-military-primary" style="background: linear-gradient(135deg, #38bdf8 0%, #00ffc8 100%); color: #0a0e17; font-weight: 700;" onclick="capturarYValidarFacial()">
-                                                                <i class="bi bi-camera-fill"></i> Capturar y Escanear Rostro
-                                                            </button>
+                                                        <!-- Estado de cámara abajo a la izquierda -->
+                                                        <div class="hud-camera-status">
+                                                            <span id="estadoCamara">Esperando activación...</span>
                                                         </div>
-                                                    </div>
 
-                                                    <div class="d-flex align-items-center justify-content-between p-2 rounded" style="background: rgba(10, 14, 23, 0.5); border: 1px solid rgba(255,255,255,0.08);">
-                                                        <div class="d-flex align-items-center gap-2">
+                                                        <!-- Miniatura de última captura integrada en esquina inferior derecha -->
+                                                        <div class="hud-snapshot-overlay" title="Última captura enviada al motor biométrico">
                                                             <asp:Image ID="imgCaptura" runat="server" ClientIDMode="Static"
                                                                 CssClass="captured-thumb"
-                                                                ImageUrl="https://placehold.co/80x80/060b13/00ffc8?text=Snapshot"
-                                                                AlternateText="Toma de cámara" />
-                                                            <div>
-                                                                <small class="text-muted d-block">Sensor de Imagen:</small>
-                                                                <span id="estadoCamara" class="small text-light">Esperando activación de cámara...</span>
-                                                            </div>
+                                                                ImageUrl="https://placehold.co/80x80/060b13/00ffc8?text=Foto"
+                                                                AlternateText="Captura" />
+                                                            <span>CAPTURA</span>
                                                         </div>
-
-                                                        <asp:HiddenField ID="hfImagenBase64" runat="server" ClientIDMode="Static" />
-                                                        <asp:HiddenField ID="hfImagenBase64Segunda" runat="server" ClientIDMode="Static" />
-                                                        <asp:HiddenField ID="hfPruebaVidaScore" runat="server" ClientIDMode="Static" />
-                                                        
-                                                        <asp:Button ID="btnValidarFacial" runat="server" ClientIDMode="Static"
-                                                            Text="Validar Rostro" OnClick="btnValidarFacial_Click"
-                                                            CssClass="visually-hidden" UseSubmitBehavior="false" />
                                                     </div>
+
+                                                    <!-- BOTONERA PRINCIPAL DE CÁMARA: 3 BOTONES GRANDES, CLAROS Y EN FILA -->
+                                                    <div class="camera-actions-grid">
+                                                        <button type="button" class="btn btn-military-outline" onclick="iniciarCamara()" title="Encender cámara web">
+                                                            <i class="bi bi-play-circle-fill text-success"></i> 1. Encender
+                                                        </button>
+
+                                                        <button type="button" class="btn btn-military-scan" onclick="capturarYValidarFacial()" title="Tomar foto ahora y validar identidad">
+                                                            <i class="bi bi-camera-fill"></i> 2. ESCANEAR ROSTRO AHORA
+                                                        </button>
+
+                                                        <button type="button" class="btn btn-military-danger" onclick="detenerCamara()" title="Apagar cámara web">
+                                                            <i class="bi bi-stop-circle-fill"></i> 3. Apagar
+                                                        </button>
+                                                    </div>
+
+                                                    <!-- Campos ocultos para envío biométrico al servidor -->
+                                                    <asp:HiddenField ID="hfImagenBase64" runat="server" ClientIDMode="Static" />
+                                                    <asp:HiddenField ID="hfImagenBase64Segunda" runat="server" ClientIDMode="Static" />
+                                                    <asp:HiddenField ID="hfPruebaVidaScore" runat="server" ClientIDMode="Static" />
+                                                    
+                                                    <asp:Button ID="btnValidarFacial" runat="server" ClientIDMode="Static"
+                                                        Text="Validar Rostro" OnClick="btnValidarFacial_Click"
+                                                        CssClass="visually-hidden" UseSubmitBehavior="false" />
 
                                                 </asp:Panel>
 
-                                                <!-- INGRESO MANUAL POR DOCUMENTO -->
-                                                <div class="row align-items-end g-2 mt-2">
-                                                    <div class="col-md-8">
+                                                <!-- BARRA COMPACTA DE VALIDACIÓN MANUAL POR CÉDULA (SIEMPRE ACCESIBLE) -->
+                                                <div class="manual-doc-bar">
+                                                    <div class="doc-input-wrap">
                                                         <label class="form-label-military" for="<%= txtDocumento.ClientID %>">
-                                                            <i class="bi bi-card-heading me-1"></i>Número de Cédula o Documento:
+                                                            <i class="bi bi-person-vcard me-1"></i>Ingreso o Consulta Rápida por Cédula / Documento:
                                                         </label>
-                                                        <asp:TextBox ID="txtDocumento" runat="server"
+                                                        <asp:TextBox ID="txtDocumento" runat="server" ClientIDMode="Static"
                                                             CssClass="form-control form-control-military"
-                                                            placeholder="Ej: 10203040 o CC-123456" />
+                                                            placeholder="Escriba N° de Cédula (ej: 12345) y presione Validar..." />
                                                     </div>
-                                                    <div class="col-md-4">
-                                                        <asp:Button ID="btnBuscarDocumento" runat="server"
-                                                            CssClass="btn btn-military-primary w-100"
-                                                            Text="Consultar Cédula"
+                                                    <div>
+                                                        <asp:Button ID="btnBuscarDocumento" runat="server" ClientIDMode="Static"
+                                                            CssClass="btn btn-military-primary"
+                                                            Text="✔ Validar Cédula"
                                                             OnClick="btnBuscarDocumento_Click" />
-                                                    </div>
-                                                </div>
-
-                                                <!-- ENTRENAMIENTO Y SINCRONIZACIÓN BIOMÉTRICA -->
-                                                <div class="alert-military mt-3" style="background: rgba(212, 175, 55, 0.06); border-color: rgba(212, 175, 55, 0.2);">
-                                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                                        <div>
-                                                            <strong style="color: #ffd700;"><i class="bi bi-cpu-fill me-1"></i> Base Biométrica:</strong>
-                                                            <small class="text-light d-block opacity-75">
-                                                                <asp:Label ID="lblEstadoEntrenamiento" runat="server" Text="Entrenado con fotos del personal" />
-                                                            </small>
-                                                        </div>
-                                                        <div class="d-flex gap-2">
-                                                            <asp:Button ID="btnSincronizarFotos" runat="server"
-                                                                CssClass="btn btn-sm btn-military-outline"
-                                                                Text="🔄 Sincronizar Fotos del Personal"
-                                                                OnClick="btnSincronizarFotos_Click"
-                                                                UseSubmitBehavior="false" />
-                                                            <asp:Button ID="btnEntrenarModelo" runat="server"
-                                                                CssClass="btn btn-sm btn-military-outline"
-                                                                Text="Re-entrenar"
-                                                                OnClick="btnEntrenarModelo_Click"
-                                                                UseSubmitBehavior="false" />
-                                                        </div>
                                                     </div>
                                                 </div>
 
@@ -263,14 +226,14 @@
                                     </div>
 
                                     <!-- ======================================================== -->
-                                    <!-- COLUMNA DERECHA: CONSOLA DE TRAZABILIDAD, FICHA & PASO 2 -->
+                                    <!-- COLUMNA DERECHA: RESULTADO DE ACCESO Y FICHA DEL MILITAR -->
                                     <!-- ======================================================== -->
                                     <div class="col-lg-6">
 
-                                        <!-- PANEL DE ESTADO / RESULTADO DE VALIDACIÓN -->
+                                        <!-- PANEL DE ESTADO OPERATIVO DEL ACCESO -->
                                         <div class="panel-military" id="pnlResultadoContainer">
                                             <div class="panel-header">
-                                                <h5><i class="bi bi-shield-lock-fill"></i>ESTADO OPERATIVO DEL ACCESO</h5>
+                                                <h5><i class="bi bi-shield-lock-fill"></i>2. RESULTADO DE VALIDACIÓN</h5>
                                                 <span class="panel-status waiting" id="statusResultado">
                                                     <i class="bi bi-clock-history"></i>En espera
                                                 </span>
@@ -278,30 +241,30 @@
                                             <div class="panel-body">
 
                                                 <!-- BADGE DE CLASIFICACIÓN (INTERNO vs VISITANTE) -->
-                                                <div class="text-center mb-3">
+                                                <div class="text-center">
                                                     <span id="badgeClasificacion" runat="server" class="badge-classification badge-classification-internal" visible="false">
                                                         <i class="bi bi-person-check-fill"></i>
                                                         <asp:Literal ID="litTextoClasificacion" runat="server">PERSONAL INTERNO MILITAR</asp:Literal>
                                                     </span>
                                                 </div>
 
-                                                <!-- ALERTA FORENSE / DEFCON TÁCTICA -->
+                                                <!-- ALERTA FORENSE / SEGURIDAD BIOMÉTRICA -->
                                                 <asp:Panel ID="pnlAlertaForense" runat="server" ClientIDMode="Static" Visible="false"
-                                                    CssClass="alert-military alert-military-danger mb-3" style="border: 1.5px solid #ff4d4d; background: rgba(255, 77, 77, 0.08);">
-                                                    <div class="d-flex align-items-center gap-3">
-                                                        <div style="font-size: 1.8rem; color: #ff4d4d;">
+                                                    CssClass="alert-military alert-military-danger mb-2" style="border: 1.5px solid #ff4d4d; background: rgba(255, 77, 77, 0.08);">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <div style="font-size: 1.4rem; color: #ff4d4d;">
                                                             <i class="bi bi-shield-slash-fill"></i>
                                                         </div>
                                                         <div class="flex-grow-1">
-                                                            <strong class="d-block text-danger font-monospace" style="letter-spacing: 1px; font-size: 0.9rem;">
+                                                            <strong class="d-block text-danger font-monospace" style="font-size: 0.8rem;">
                                                                 <asp:Label ID="lblTituloAlertaForense" runat="server" Text="ALERTA DE SEGURIDAD BIOMÉTRICA" />
                                                             </strong>
-                                                            <small class="text-light opacity-90 d-block mt-1">
+                                                            <small class="text-light opacity-90 d-block" style="font-size: 0.75rem;">
                                                                 <asp:Label ID="lblDetalleAlertaForense" runat="server" />
                                                             </small>
-                                                            <div class="mt-2 d-flex gap-2 align-items-center">
-                                                                <span class="badge" style="background: rgba(255, 77, 77, 0.25); color: #ff6b6b; border: 1px solid rgba(255, 77, 77, 0.4); font-size: 0.7rem;">CADENA DE CUSTODIA</span>
-                                                                <span class="small font-monospace" style="color: #ffd700;">
+                                                            <div class="mt-1 d-flex gap-2 align-items-center">
+                                                                <span class="badge" style="background: rgba(255, 77, 77, 0.25); color: #ff6b6b; border: 1px solid rgba(255, 77, 77, 0.4); font-size: 0.65rem;">EVIDENCIA</span>
+                                                                <span class="small font-monospace" style="color: #ffd700; font-size: 0.72rem;">
                                                                     <asp:Label ID="lblIdEvidenciaForense" runat="server" />
                                                                 </span>
                                                             </div>
@@ -310,24 +273,24 @@
                                                 </asp:Panel>
 
                                                 <asp:Panel ID="pnlEstado" runat="server" ClientIDMode="Static">
-                                                    <asp:Label ID="lblEstado" runat="server" CssClass="status-display waiting text-center d-block">
+                                                    <asp:Label ID="lblEstado" runat="server" ClientIDMode="Static" CssClass="status-display waiting text-center d-block">
                                                         <i class="bi bi-hourglass-split me-1"></i>
-                                                        Esperando captura facial o ingreso de documento...
+                                                        Esperando escaneo facial o consulta de cédula...
                                                     </asp:Label>
                                                 </asp:Panel>
 
-                                                <!-- ALERTA DETALLADA DE VALIDACIÓN -->
+                                                <!-- DETALLE DE LA VALIDACIÓN -->
                                                 <asp:Panel ID="pnlDetallesValidacion" runat="server" ClientIDMode="Static" Visible="false">
-                                                    <div id="divAlertValidacion" runat="server" class="alert-military alert-military-success mt-3">
-                                                        <i id="iconAlertValidacion" runat="server" class="bi bi-check-circle-fill me-2"></i>
+                                                    <div id="divAlertValidacion" runat="server" class="alert-military alert-military-success mt-2">
+                                                        <i id="iconAlertValidacion" runat="server" class="bi bi-check-circle-fill me-1"></i>
                                                         <asp:Label ID="lblMensajeValidacion" runat="server" />
                                                     </div>
-                                                    <div class="mt-3 text-center">
+                                                    <div class="mt-2 text-end">
                                                         <asp:LinkButton ID="btnNuevoEscaneo" runat="server"
-                                                            CssClass="btn btn-sm btn-military-outline w-100"
+                                                            CssClass="btn btn-sm btn-military-outline py-1 px-3"
                                                             OnClick="btnReconocimientoFacial_Click"
                                                             CausesValidation="false">
-                                                            <i class="bi bi-arrow-repeat me-1"></i> Realizar Nueva Validación / Escaneo Facial
+                                                            <i class="bi bi-arrow-repeat me-1"></i> Limpiar / Nuevo Escaneo
                                                         </asp:LinkButton>
                                                     </div>
                                                 </asp:Panel>
@@ -336,72 +299,72 @@
                                         </div>
 
                                         <!-- FICHA DE DATOS DEL MILITAR / SUJETO VALIDADO -->
-                                        <div class="panel-military">
+                                        <div class="panel-military mb-0">
                                             <div class="panel-header">
-                                                <h5><i class="bi bi-person-badge-fill"></i>EXPEDIENTE DE IDENTIDAD</h5>
-                                                <span class="panel-status" id="statusPersonal">
+                                                <h5><i class="bi bi-person-badge-fill"></i>3. EXPEDIENTE DE IDENTIDAD</h5>
+                                                <span class="panel-status waiting" id="statusPersonal">
                                                     <i class="bi bi-person-check"></i>Datos del Sujeto
                                                 </span>
                                             </div>
                                             <div class="panel-body">
 
-                                                <asp:UpdatePanel ID="UpdatePanelDatos" runat="server" UpdateMode="Conditional">
+                                                <asp:UpdatePanel ID="UpdatePanelDatos" runat="server" UpdateMode="Always">
                                                     <ContentTemplate>
                                                         
                                                         <asp:Panel ID="panelResultado" runat="server" ClientIDMode="Static" Visible="false">
                                                             <div class="personal-card">
-                                                                <div class="row align-items-center">
-                                                                    <div class="col-md-3 text-center">
+                                                                <div class="row align-items-center g-2">
+                                                                    <div class="col-sm-3 text-center">
                                                                         <asp:Image ID="imgFoto" runat="server" CssClass="photo-frame"
                                                                             AlternateText="Foto del personal"
-                                                                            ImageUrl="https://placehold.co/120x140/1a1a2e/00ffc8?text=Sin+Foto" />
+                                                                            ImageUrl="https://placehold.co/96x112/1a1a2e/00ffc8?text=Foto" />
                                                                     </div>
-                                                                    <div class="col-md-9">
-                                                                        <div class="row">
-                                                                            <div class="col-md-6 mb-2">
+                                                                    <div class="col-sm-9">
+                                                                        <div class="row g-2">
+                                                                            <div class="col-6">
                                                                                 <div class="info-label"><i class="bi bi-person-fill"></i> Nombre Completo</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblNombreCompleto" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
+                                                                            <div class="col-6">
                                                                                 <div class="info-label"><i class="bi bi-card-text"></i> Documento</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblDocumento" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
+                                                                            <div class="col-6">
                                                                                 <div class="info-label"><i class="bi bi-award-fill"></i> Rango / Grado</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblRango" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
+                                                                            <div class="col-6">
                                                                                 <div class="info-label"><i class="bi bi-buildings-fill"></i> Unidad / Destino</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblUnidad" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
+                                                                            <div class="col-6">
                                                                                 <div class="info-label"><i class="bi bi-person-lines-fill"></i> Tipo de Personal</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblTipoPersonal" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
+                                                                            <div class="col-6">
                                                                                 <div class="info-label"><i class="bi bi-telephone-fill"></i> Teléfono</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblTelefono" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
-                                                                                <div class="info-label"><i class="bi bi-geo-alt-fill"></i> Estado de Presencia</div>
+                                                                            <div class="col-6">
+                                                                                <div class="info-label"><i class="bi bi-geo-alt-fill"></i> Presencia en Base</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblEstadoPresencia" runat="server" Text="---" />
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="col-md-6 mb-2">
-                                                                                <div class="info-label"><i class="bi bi-stopwatch-fill"></i> Tiempo de Permanencia</div>
+                                                                            <div class="col-6">
+                                                                                <div class="info-label"><i class="bi bi-stopwatch-fill"></i> Permanencia</div>
                                                                                 <div class="info-value">
                                                                                     <asp:Label ID="lblTiempoPermanencia" runat="server" Text="---" />
                                                                                 </div>
@@ -420,9 +383,10 @@
                                                 </asp:UpdatePanel>
 
                                                 <asp:Panel ID="pnlSinDatos" runat="server" ClientIDMode="Static">
-                                                    <div class="alert-military text-center p-4">
-                                                        <i class="bi bi-person-badge fs-2 text-info d-block mb-2"></i>
-                                                        Realice una toma con el sensor facial o consulte una cédula para visualizar el expediente.
+                                                    <div class="alert-military text-center p-3">
+                                                        <i class="bi bi-person-bounding-box fs-3 text-info d-block mb-1"></i>
+                                                        <span class="fw-semibold d-block text-light" style="font-size: 0.85rem;">Expediente listo para consulta</span>
+                                                        <small class="text-muted">Presione <strong>"2. ESCANEAR ROSTRO AHORA"</strong> o valide un número de cédula para mostrar la ficha del personal y registrar su entrada/salida.</small>
                                                     </div>
                                                 </asp:Panel>
 
@@ -432,14 +396,11 @@
                                                 <asp:Panel ID="pnlPaso2Visitante" runat="server" Visible="false" ClientIDMode="Static">
                                                     <div class="visitor-protocol-box">
                                                         <div class="visitor-protocol-title">
-                                                            <i class="bi bi-shield-exclamation fs-4"></i>
-                                                            <span>PASO 2: PROTOCOLO DE AUTORIZACIÓN DE VISITANTE EXTERNO</span>
+                                                            <i class="bi bi-shield-exclamation fs-5"></i>
+                                                            <span>PASO 2: AUTORIZACIÓN DE VISITANTE EXTERNO</span>
                                                         </div>
-                                                        <p class="small text-light opacity-75 mb-3">
-                                                            La persona ha sido clasificada como <strong>Visitante</strong>. Complete la información requerida por la guardia para registrar la entrada.
-                                                        </p>
 
-                                                        <div class="row g-3">
+                                                        <div class="row g-2">
                                                             <div class="col-md-6">
                                                                 <label class="form-label-military">
                                                                     <i class="bi bi-person-vcard"></i> Cédula del Visitante:
@@ -451,7 +412,7 @@
                                                                 <label class="form-label-military">
                                                                     <i class="bi bi-person-fill"></i> Nombre Completo:
                                                                 </label>
-                                                                <asp:TextBox ID="txtVisitanteNombre" runat="server" CssClass="form-control form-control-military" placeholder="Nombres y apellidos del visitante" />
+                                                                <asp:TextBox ID="txtVisitanteNombre" runat="server" CssClass="form-control form-control-military" placeholder="Nombres y apellidos" />
                                                             </div>
 
                                                             <div class="col-md-6">
@@ -470,7 +431,7 @@
 
                                                             <div class="col-md-6">
                                                                 <label class="form-label-military">
-                                                                    <i class="bi bi-geo-fill"></i> Dependencia Militar de Destino:
+                                                                    <i class="bi bi-geo-fill"></i> Dependencia de Destino:
                                                                 </label>
                                                                 <asp:DropDownList ID="ddlAreaDestino" runat="server" CssClass="form-select form-control-military">
                                                                     <asp:ListItem Text="Comando de Batallón" Value="Comando General" />
@@ -484,7 +445,7 @@
 
                                                             <div class="col-md-6">
                                                                 <label class="form-label-military">
-                                                                    <i class="bi bi-shield-person"></i> Oficial / Funcionario que Autoriza:
+                                                                    <i class="bi bi-shield-person"></i> Oficial que Autoriza:
                                                                 </label>
                                                                 <asp:DropDownList ID="ddlOficialAutoriza" runat="server" CssClass="form-select form-control-military">
                                                                     <asp:ListItem Text="-- Seleccione Oficial Receptor --" Value="0" />
@@ -493,18 +454,18 @@
 
                                                             <div class="col-md-6">
                                                                 <label class="form-label-military">
-                                                                    <i class="bi bi-tag-fill"></i> Gafete / Escarapela de Visitante #:
+                                                                    <i class="bi bi-tag-fill"></i> Gafete Asignado #:
                                                                 </label>
                                                                 <asp:TextBox ID="txtNumeroGafete" runat="server" CssClass="form-control form-control-military" 
                                                                     placeholder="Ej: GAF-012" MaxLength="20" />
                                                             </div>
                                                         </div>
 
-                                                        <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top border-secondary border-opacity-25">
-                                                            <asp:Button ID="btnCancelarPaso2" runat="server" CssClass="btn btn-military-outline" 
-                                                                Text="Cancelar Protocolo" OnClick="btnCancelarPaso2_Click" CausesValidation="false" />
-                                                            <asp:Button ID="btnConfirmarPaso2Visitante" runat="server" CssClass="btn btn-military-primary" 
-                                                                Text="✔ Autorizar y Registrar Entrada de Visitante" OnClick="btnConfirmarPaso2Visitante_Click" />
+                                                        <div class="d-flex justify-content-end gap-2 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                                                            <asp:Button ID="btnCancelarPaso2" runat="server" CssClass="btn btn-sm btn-military-outline" 
+                                                                Text="Cancelar" OnClick="btnCancelarPaso2_Click" CausesValidation="false" />
+                                                            <asp:Button ID="btnConfirmarPaso2Visitante" runat="server" CssClass="btn btn-sm btn-military-primary" 
+                                                                Text="✔ Autorizar Entrada de Visitante" OnClick="btnConfirmarPaso2Visitante_Click" />
                                                         </div>
                                                     </div>
                                                 </asp:Panel>
@@ -516,40 +477,43 @@
 
                                 </div>
 
-                            </ContentTemplate>
-                            <Triggers>
-                                <asp:AsyncPostBackTrigger ControlID="btnBuscarDocumento" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnValidarDocumento" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnReconocimientoFacial" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnHuella" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnValidarFacial" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnSincronizarFotos" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnConfirmarPaso2Visitante" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnCancelarPaso2" EventName="Click" />
-                                <asp:AsyncPostBackTrigger ControlID="btnNuevoEscaneo" EventName="Click" />
-                            </Triggers>
-                        </asp:UpdatePanel>
+                            </div>
+                        </div>
 
-                    </div>
-                </div>
+                    </ContentTemplate>
+                    <Triggers>
+                        <asp:AsyncPostBackTrigger ControlID="btnBuscarDocumento" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnValidarDocumento" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnReconocimientoFacial" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnHuella" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnValidarFacial" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnSincronizarFotos" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnEntrenarModelo" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnConfirmarPaso2Visitante" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnCancelarPaso2" EventName="Click" />
+                        <asp:AsyncPostBackTrigger ControlID="btnNuevoEscaneo" EventName="Click" />
+                    </Triggers>
+                </asp:UpdatePanel>
 
             </div>
         </div>
     </div>
 
     <script type="text/javascript">
-        // Manejador del ciclo de vida UpdatePanel para persistir el estado de la cámara y snapshot
         if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
             var prm = Sys.WebForms.PageRequestManager.getInstance();
-            prm.add_endRequest(function (sender, args) {
-                if (args && args.get_error()) {
-                    console.error('Error en postback:', args.get_error());
-                    args.set_errorHandled(true);
-                }
-                if (typeof onPostbackCompleto === 'function') {
-                    onPostbackCompleto(sender, args);
-                }
-            });
+            if (!prm._controlAccesoRegistrado) {
+                prm._controlAccesoRegistrado = true;
+                prm.add_endRequest(function (sender, args) {
+                    if (args && args.get_error()) {
+                        console.error('Error en postback:', args.get_error());
+                        args.set_errorHandled(true);
+                    }
+                    if (typeof onPostbackCompleto === 'function') {
+                        onPostbackCompleto(sender, args);
+                    }
+                });
+            }
         }
     </script>
 
