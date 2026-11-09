@@ -1,5 +1,6 @@
 import sys
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 if sys.platform == "win32":
@@ -12,7 +13,6 @@ if sys.platform == "win32":
         pass
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.services.face_service import face_service
@@ -27,14 +27,18 @@ logger = logging.getLogger("DeepFaceService")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    import threading
     logger.info("============================================================")
     logger.info("   INICIANDO MICROSERVICIO BIOMÉTRICO DEEPFACE - BATALLÓN   ")
     logger.info(f"   Modelo: {settings.MODEL_NAME} | Detector: {settings.DETECTOR_BACKEND}")
     logger.info(f"   Base de Fotos: {settings.DB_PATH}")
     logger.info("============================================================")
     # Ejecutar warm_up en background para no bloquear el inicio del servidor HTTP
-    threading.Thread(target=face_service.warm_up, daemon=True).start()
+    warmup_thread = threading.Thread(
+        target=face_service.warm_up,
+        name="deepface-model-warmup",
+        daemon=True,
+    )
+    warmup_thread.start()
     yield
     logger.info("Deteniendo Microservicio Biométrico DeepFace.")
 
@@ -43,16 +47,9 @@ app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc"
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    openapi_url="/openapi.json" if settings.DEBUG else None,
+    docs_url="/docs" if settings.DEBUG else None,
+    redoc_url="/redoc" if settings.DEBUG else None
 )
 
 app.include_router(router)

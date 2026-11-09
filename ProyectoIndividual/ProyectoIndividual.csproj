@@ -124,6 +124,7 @@
     <Reference Include="System.IO.Pipelines, Version=10.0.0.9, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.IO.Pipelines.10.0.9\lib\net462\System.IO.Pipelines.dll</HintPath>
     </Reference>
+    <Reference Include="System.Net.Http" />
     <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
     </Reference>
@@ -185,6 +186,7 @@
     <Content Include="Vista\Administracion\RegistrarUsuario.aspx" />
     <Content Include="Vista\Administracion\EditarUsuario.aspx" />
     <Content Include="Vista\Auth\Login.aspx" />
+    <Content Include="Vista\ImagenBiometrica.ashx" />
     <Content Include="Vista\Imagenes\default.png" />
     <Content Include="Vista\Imagenes\escudo-ejercito.png" />
     <Content Include="Vista\Imagenes\images.png" />
@@ -213,19 +215,6 @@
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Datos\ConexionDB.cs" />
-    <Compile Include="Datos\ControlAccesoD.cs" />
-    <Compile Include="Datos\EditarD.cs" />
-    <Compile Include="Datos\GestionD.cs" />
-    <Compile Include="Datos\ListarD.cs" />
-    <Compile Include="Datos\LoginD.cs" />
-    <Compile Include="Datos\RegistroPersonaD.cs" />
-    <Compile Include="Datos\RegistroSesionesD.cs" />
-    <Compile Include="Datos\RegistroVehiculosD.cs" />
-    <Compile Include="Datos\ReportesD.cs" />
-    <Compile Include="Datos\ReconocimientoFacialD.cs" />
-    <Compile Include="Datos\AuditoriaBiometricaD.cs" />
-    <Compile Include="Datos\UsuariosD.cs" />
     <Compile Include="Logica\AuditoriaBiometricaL.cs" />
     <Compile Include="Logica\ControlAccesoL.cs" />
     <Compile Include="Logica\ControlAccesoVehicularL.cs" />
@@ -272,6 +261,7 @@
     <Compile Include="Datos\RegistroVehiculosD.cs" />
     <Compile Include="Datos\ReportesD.cs" />
     <Compile Include="Datos\UsuariosD.cs" />
+    <Compile Include="Datos\RutaBiometrica.cs" />
     <Compile Include="Logica\EditarL.cs" />
     <Compile Include="Logica\GestionL.cs" />
     <Compile Include="Logica\ListarL.cs" />
@@ -324,6 +314,7 @@
     <Compile Include="Vista\Monitoreo\ControlAcceso.aspx.designer.cs">
       <DependentUpon>ControlAcceso.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Vista\ImagenBiometrica.ashx.cs" />
     <Compile Include="Vista\DatosDePersonal\EditarPersonal.aspx.cs">
       <DependentUpon>EditarPersonal.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

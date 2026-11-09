@@ -4,6 +4,7 @@ using System.Web;
 using System.Web.Script.Serialization;
 using System.Web.Services;
 using System.Web.UI;
+using System.Linq;
 using ProyectoIndividual.Logica;
 using ProyectoIndividual.Modelo;
 using ProyectoIndividual.Datos;
@@ -756,20 +757,27 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 lblTipoPersonal.Text = persona.TipoPersonal?.Nombre ?? "N/A";
                 lblRango.Text = persona.Rango?.Nombre ?? "N/A";
 
-                // Cargar fotografía (busca en ~/imagenes, luego en ~/CapturasFaciales/{cedula}, o captura actual)
+                // Cargar fotografía (busca en ~/imagenes, luego en la captura biométrica protegida)
                 string docFoto = (persona.CedulaCivil ?? persona.CedulaMilitar ?? "").Trim();
-                string dirCapturas = !string.IsNullOrEmpty(docFoto) ? Server.MapPath("~/CapturasFaciales/" + docFoto) : null;
+                string dirCapturas = !string.IsNullOrEmpty(docFoto)
+                    ? Path.Combine(RutaBiometrica.RutaCapturas, docFoto)
+                    : null;
                 if (!string.IsNullOrEmpty(persona.Foto) && File.Exists(Server.MapPath("~/imagenes/" + persona.Foto)))
                 {
                     imgFoto.ImageUrl = "~/imagenes/" + persona.Foto;
                 }
                 else if (!string.IsNullOrEmpty(dirCapturas) && Directory.Exists(dirCapturas))
                 {
-                    string[] archivos = Directory.GetFiles(dirCapturas, "*.*");
+                    string[] archivos = Directory.GetFiles(dirCapturas, "*.jpg")
+                        .Concat(Directory.GetFiles(dirCapturas, "*.png"))
+                        .OrderBy(Path.GetFileName)
+                        .ToArray();
                     if (archivos.Length > 0)
                     {
                         string nombreArchivo = Path.GetFileName(archivos[0]);
-                        imgFoto.ImageUrl = "~/CapturasFaciales/" + docFoto + "/" + nombreArchivo;
+                        imgFoto.ImageUrl = ResolveUrl("~/Vista/ImagenBiometrica.ashx")
+                            + "?id=" + HttpUtility.UrlEncode(docFoto)
+                            + "&file=" + HttpUtility.UrlEncode(nombreArchivo);
                     }
                     else if (!string.IsNullOrEmpty(hfImagenBase64.Value))
                     {

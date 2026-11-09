@@ -291,7 +291,7 @@ namespace ProyectoIndividual.Vista.Pages
                     {
                         try
                         {
-                            string rutaCapturas = Server.MapPath("~/CapturasFaciales/" + docIdentidad);
+                            string rutaCapturas = Path.Combine(RutaBiometrica.RutaCapturas, docIdentidad);
                             if (System.IO.Directory.Exists(rutaCapturas))
                             {
                                 System.IO.Directory.Delete(rutaCapturas, true);

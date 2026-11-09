@@ -164,7 +164,7 @@ namespace ProyectoIndividual.Datos
             }
             else
             {
-                rutaCapturas = HttpContext.Current?.Server.MapPath("~/CapturasFaciales/") ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CapturasFaciales");
+                rutaCapturas = RutaBiometrica.RutaCapturas;
                 rutaModelo = HttpContext.Current?.Server.MapPath("~/ModeloFacial/modelo.yml") ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ModeloFacial", "modelo.yml");
                 rutaLabels = HttpContext.Current?.Server.MapPath("~/ModeloFacial/labels.json") ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ModeloFacial", "labels.json");
                 rutaHaarCascade = HttpContext.Current?.Server.MapPath("~/haarcascade_frontalface_default.xml") ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "haarcascade_frontalface_default.xml");
@@ -1039,7 +1039,10 @@ namespace ProyectoIndividual.Datos
                 }
 
                 bool entrenado = EntrenarModelo();
-                try { _deepFaceClient.SincronizarBaseBiometrica(); } catch { }
+                if (!_deepFaceClient.SincronizarBaseBiometrica())
+                {
+                    System.Diagnostics.Trace.TraceWarning("Las fotos se sincronizaron, pero DeepFace no confirmó la actualización del índice.");
+                }
 
                 string detalle = !string.IsNullOrEmpty(UltimoError) ? $" (Detalle: {UltimoError})" : "";
                 return (entrenado, fotosSincronizadas, entrenado
@@ -1090,7 +1093,10 @@ namespace ProyectoIndividual.Datos
                 // Re-entrenar modelo de inmediato para indexar las nuevas muestras
                 bool entrenado = EntrenarModelo();
                 InvalidarCache();
-                try { _deepFaceClient.SincronizarBaseBiometrica(); } catch { }
+                if (!_deepFaceClient.SincronizarBaseBiometrica())
+                {
+                    System.Diagnostics.Trace.TraceWarning("Las muestras se guardaron, pero DeepFace no confirmó la actualización del índice.");
+                }
 
                 return (true, guardadas, entrenado
                     ? $"Se enrolaron exitosamente {guardadas} muestras biométricas del personal y se actualizaron los motores DeepFace y LBPH."
@@ -1135,7 +1141,7 @@ namespace ProyectoIndividual.Datos
             try
             {
                 var saludDeep = _deepFaceClient.ObtenerEstadoSalud();
-                if (saludDeep != null && saludDeep.Status == "ONLINE")
+                if (saludDeep != null && saludDeep.Status == "ONLINE" && saludDeep.ModelReady)
                 {
                     diag.MicroservicioDeepFaceActivo = true;
                     diag.MotorActivo = $"DeepFace ({saludDeep.Model})";

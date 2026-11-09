@@ -334,8 +334,7 @@ namespace ProyectoIndividual.Datos
                     string doc = !string.IsNullOrEmpty(p.CedulaCivil) ? p.CedulaCivil : p.CedulaMilitar;
                     if (!string.IsNullOrEmpty(doc))
                     {
-                        string rutaCapturas = System.Web.HttpContext.Current?.Server.MapPath("~/CapturasFaciales/")
-                            ?? System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CapturasFaciales");
+                        string rutaCapturas = RutaBiometrica.RutaCapturas;
                         string carpetaDoc = System.IO.Path.Combine(rutaCapturas, doc);
                         if (System.IO.Directory.Exists(carpetaDoc))
                         {

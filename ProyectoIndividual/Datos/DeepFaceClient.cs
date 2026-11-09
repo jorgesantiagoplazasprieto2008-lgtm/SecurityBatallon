@@ -71,6 +71,12 @@ namespace ProyectoIndividual.Datos
 
         [JsonProperty("total_subjects")]
         public int TotalSubjects { get; set; }
+
+        [JsonProperty("model_ready")]
+        public bool ModelReady { get; set; }
+
+        [JsonProperty("model_error")]
+        public string ModelError { get; set; }
     }
 
     #endregion
@@ -86,16 +92,29 @@ namespace ProyectoIndividual.Datos
 
         static DeepFaceClient()
         {
-            _baseUrl = ConfigurationManager.AppSettings["DeepFaceServiceUrl"] ?? "http://127.0.0.1:8000";
+            _baseUrl = ConfigurationManager.AppSettings["DeepFaceServiceUrl"];
+            if (string.IsNullOrWhiteSpace(_baseUrl))
+            {
+                _baseUrl = "http://127.0.0.1:8000";
+            }
+
             if (!_baseUrl.EndsWith("/"))
             {
                 _baseUrl += "/";
             }
 
+            Uri baseAddress;
+            if (!Uri.TryCreate(_baseUrl, UriKind.Absolute, out baseAddress) ||
+                (baseAddress.Scheme != Uri.UriSchemeHttp && baseAddress.Scheme != Uri.UriSchemeHttps))
+            {
+                throw new ConfigurationErrorsException(
+                    "DeepFaceServiceUrl debe ser una URL HTTP o HTTPS absoluta.");
+            }
+
             _httpClient = new HttpClient
             {
-                BaseAddress = new Uri(_baseUrl),
-                Timeout = TimeSpan.FromSeconds(15)
+                BaseAddress = baseAddress,
+                Timeout = TimeSpan.FromSeconds(150)
             };
         }
 
@@ -127,6 +146,17 @@ namespace ProyectoIndividual.Datos
                         if (response.IsSuccessStatusCode)
                         {
                             var res = JsonConvert.DeserializeObject<DeepFaceRecognitionResult>(jsonString);
+                            if (res == null)
+                            {
+                                return new DeepFaceRecognitionResult
+                                {
+                                    Match = false,
+                                    DetectionStatus = "INVALID_RESPONSE",
+                                    Message = "El microservicio biométrico devolvió una respuesta vacía.",
+                                    IsServiceAvailable = false
+                                };
+                            }
+
                             res.IsServiceAvailable = true;
                             return res;
                         }
@@ -195,11 +225,21 @@ namespace ProyectoIndividual.Datos
         {
             try
             {
-                var response = _httpClient.PostAsync("api/v1/sync", null).GetAwaiter().GetResult();
-                return response.IsSuccessStatusCode;
+                using (var response = _httpClient.PostAsync("api/v1/sync", null).GetAwaiter().GetResult())
+                {
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        System.Diagnostics.Trace.TraceError(
+                            "DeepFace database sync failed with HTTP {0}.",
+                            (int)response.StatusCode);
+                    }
+
+                    return response.IsSuccessStatusCode;
+                }
             }
-            catch
+            catch (Exception ex)
             {
+                System.Diagnostics.Trace.TraceError("DeepFace database sync failed: {0}", ex);
                 return false;
             }
         }
@@ -208,14 +248,23 @@ namespace ProyectoIndividual.Datos
         {
             try
             {
-                var response = _httpClient.GetAsync("api/v1/health").GetAwaiter().GetResult();
-                if (response.IsSuccessStatusCode)
+                using (var response = _httpClient.GetAsync("api/v1/health").GetAwaiter().GetResult())
                 {
-                    string json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                    return JsonConvert.DeserializeObject<DeepFaceHealthResult>(json);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        string json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                        return JsonConvert.DeserializeObject<DeepFaceHealthResult>(json);
+                    }
+
+                    System.Diagnostics.Trace.TraceWarning(
+                        "DeepFace health check returned HTTP {0}.",
+                        (int)response.StatusCode);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("DeepFace health check failed: {0}", ex.Message);
+            }
 
             return new DeepFaceHealthResult
             {
@@ -229,7 +278,7 @@ namespace ProyectoIndividual.Datos
         public bool EstaServicioActivo()
         {
             var salud = ObtenerEstadoSalud();
-            return salud != null && salud.Status == "ONLINE";
+            return salud != null && salud.Status == "ONLINE" && salud.ModelReady;
         }
     }
 }

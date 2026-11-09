@@ -1,10 +1,10 @@
 import os
-import time
 import logging
-import tempfile
 import threading
+import importlib
+import importlib.util
 from pathlib import Path
-from typing import Tuple, Optional, Dict, List
+from typing import Any, Tuple, Optional, Dict, List
 
 import cv2
 import numpy as np
@@ -13,13 +13,27 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-# Intentar importar DeepFace dinámicamente
+DeepFace: Any = None
 try:
-    from deepface import DeepFace
-    DEEPFACE_AVAILABLE = True
-except ImportError:
+    DEEPFACE_AVAILABLE = importlib.util.find_spec("deepface") is not None
+except (ImportError, ValueError):
     DEEPFACE_AVAILABLE = False
-    logger.warning("DeepFace no está instalado actualmente en el entorno Python.")
+
+
+def _load_deepface() -> Any:
+    global DeepFace, DEEPFACE_AVAILABLE
+    if not DEEPFACE_AVAILABLE:
+        raise RuntimeError("DeepFace no está instalado actualmente en el entorno Python.")
+    if DeepFace is None:
+        try:
+            settings.DEEPFACE_HOME.mkdir(parents=True, exist_ok=True)
+            os.environ["DEEPFACE_HOME"] = str(settings.DEEPFACE_HOME)
+            DeepFace = importlib.import_module("deepface.DeepFace")
+        except Exception:
+            DEEPFACE_AVAILABLE = False
+            logger.exception("No se pudo cargar DeepFace y sus dependencias.")
+            raise
+    return DeepFace
 
 
 class FaceService:
@@ -32,8 +46,10 @@ class FaceService:
 
         # Ruta al clasificador Haar Cascade del proyecto (compatible con OpenCV 5.x)
         cascade_candidates = [
+            settings.HAAR_CASCADE_PATH,
             self.db_path.parent / "haarcascade_frontalface_default.xml",
             self.db_path.parent / "bin" / "haarcascade_frontalface_default.xml",
+            Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml",
         ]
         self.cascade_path: Optional[Path] = next((p for p in cascade_candidates if p.exists()), None)
         self._cascade: Optional[cv2.CascadeClassifier] = (
@@ -42,9 +58,12 @@ class FaceService:
 
         # Caché en memoria de embeddings ArcFace por persona: {cedula: [(filename, norm_vec), ...]}
         self._embeddings_cache: Dict[str, List[Tuple[str, np.ndarray]]] = {}
-        self._last_db_signature: str = ""
+        self._last_db_signature: Optional[str] = None
         self._cascade_lock = threading.Lock()
         self._index_lock = threading.Lock()
+        self._inference_lock = threading.Lock()
+        self._model_ready = threading.Event()
+        self._model_error: Optional[str] = None
 
     def _enhance_backlight(self, img_bgr: np.ndarray) -> np.ndarray:
         """
@@ -96,12 +115,28 @@ class FaceService:
 
     def _compute_embedding(self, img_bgr: np.ndarray) -> Tuple[Optional[np.ndarray], bool]:
         crop, found_cascade = self._extract_face_crop(img_bgr)
-        rep = DeepFace.represent(
-            img_path=crop,
-            model_name=self.model_name,
-            detector_backend="skip",
-            enforce_detection=False,
-        )
+        deepface = _load_deepface()
+        with self._inference_lock:
+            if found_cascade:
+                rep = deepface.represent(
+                    img_path=crop,
+                    model_name=self.model_name,
+                    detector_backend="skip",
+                    enforce_detection=False,
+                )
+            else:
+                from deepface.modules.exceptions import FaceNotDetected
+
+                try:
+                    rep = deepface.represent(
+                        img_path=crop,
+                        model_name=self.model_name,
+                        detector_backend=self.detector_backend,
+                        enforce_detection=True,
+                    )
+                except FaceNotDetected:
+                    return None, False
+
         if not rep:
             return None, found_cascade
         vec = np.array(rep[0]["embedding"], dtype=np.float32)
@@ -114,7 +149,11 @@ class FaceService:
         if not self.db_path.exists():
             return ""
         files = sorted(self.db_path.glob("**/*.jpg")) + sorted(self.db_path.glob("**/*.png"))
-        parts = [f"{p.parent.name}/{p.name}:{int(p.stat().st_mtime)}" for p in files if p.parent != self.db_path]
+        parts = [
+            f"{p.relative_to(self.db_path)}:{p.stat().st_mtime_ns}:{p.stat().st_size}"
+            for p in files
+            if p.parent != self.db_path
+        ]
         return "|".join(parts)
 
     def _ensure_index_loaded(self, force: bool = False) -> None:
@@ -122,7 +161,7 @@ class FaceService:
             return
         with self._index_lock:
             sig = self._get_db_signature()
-            if not force and sig == self._last_db_signature and self._embeddings_cache:
+            if not force and sig == self._last_db_signature:
                 return
 
             new_cache: Dict[str, List[Tuple[str, np.ndarray]]] = {}
@@ -153,33 +192,30 @@ class FaceService:
         Precarga el modelo de Deep Learning y construye el índice de embeddings en memoria.
         """
         if not DEEPFACE_AVAILABLE:
+            self._model_error = "DeepFace no está instalado en el entorno Python."
             logger.info("ℹ️ DeepFace no disponible. El servicio responderá en modo diagnóstico/fallback.")
             return
 
         logger.info(f"⏳ Precargando modelo DeepFace '{self.model_name}' con compensación de contraluz...")
         try:
-            DeepFace.build_model(model_name=self.model_name)
+            _load_deepface().build_model(model_name=self.model_name)
             self._ensure_index_loaded(force=True)
+            self._model_error = None
+            self._model_ready.set()
             logger.info("✅ Modelo de Deep Learning e índice biométrico cargados exitosamente en memoria.")
-        except Exception as ex:
-            logger.error(f"⚠️ Aviso al precargar modelo DeepFace: {ex}")
+        except Exception:
+            self._model_error = f"No se pudo cargar el modelo {self.model_name}."
+            logger.exception("No se pudo precargar el modelo DeepFace.")
 
     def reload_database(self) -> int:
         """
-        Invalida cualquier archivo .pkl antiguo y reconstruye el índice vectorial en memoria
-        para que cualquier nuevo personal enrolado sea reconocido de inmediato.
+        Reconstruye el índice vectorial en memoria sin modificar las fotos enroladas.
         """
+        if not self.model_ready:
+            raise RuntimeError("El modelo biométrico aún no está listo.")
+
         if not self.db_path.exists():
             self.db_path.mkdir(parents=True, exist_ok=True)
-            return 0
-
-        # Eliminar todos los archivos *.pkl (representations_*.pkl y ds_model_*.pkl)
-        for pkl in list(self.db_path.glob("*.pkl")):
-            try:
-                pkl.unlink()
-                logger.info(f"🗑️ Caché en disco eliminada: {pkl.name}")
-            except Exception as e:
-                logger.warning(f"No se pudo eliminar {pkl}: {e}")
 
         self._ensure_index_loaded(force=True)
         carpetas = [d for d in self.db_path.iterdir() if d.is_dir()]
@@ -198,6 +234,22 @@ class FaceService:
             return 0
         return len([d for d in self.db_path.iterdir() if d.is_dir()])
 
+    @property
+    def deepface_available(self) -> bool:
+        return DEEPFACE_AVAILABLE
+
+    @property
+    def model_ready(self) -> bool:
+        return self._model_ready.is_set()
+
+    @property
+    def model_error(self) -> Optional[str]:
+        return self._model_error
+
+    @property
+    def indexed_subjects(self) -> int:
+        return len(self._embeddings_cache)
+
     def recognize_face(self, image_bytes: bytes) -> Tuple[bool, Optional[str], Optional[float], float, str, str]:
         """
         Ejecuta la inferencia de reconocimiento facial usando embeddings ArcFace normalizados
@@ -208,6 +260,11 @@ class FaceService:
             return False, None, None, 0.0, "DEEPFACE_NOT_INSTALLED", (
                 "La librería DeepFace no está instalada en el entorno Python. "
                 "Ejecute: py -3.11 -m pip install deepface"
+            )
+
+        if not self.model_ready:
+            return False, None, None, 0.0, "MODEL_LOADING", (
+                "El modelo biométrico todavía se está preparando. Intente nuevamente en unos momentos."
             )
 
         if not self.db_path.exists() or not any(self.db_path.iterdir()):
@@ -257,7 +314,7 @@ class FaceService:
 
         except Exception as ex:
             logger.error(f"Error en inferencia DeepFace: {ex}", exc_info=True)
-            return False, None, None, 0.0, "ERROR", f"Error del motor biométrico: {str(ex)}"
+            return False, None, None, 0.0, "ERROR", "No se pudo completar la inferencia biométrica."
 
 
 face_service = FaceService()

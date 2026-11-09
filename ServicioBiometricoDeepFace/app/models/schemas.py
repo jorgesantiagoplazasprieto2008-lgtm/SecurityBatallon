@@ -8,7 +8,10 @@ class RecognitionResponse(BaseModel):
     distance: Optional[float] = Field(None, description="Distancia métrica (ej. Cosine Distance)")
     threshold: Optional[float] = Field(None, description="Umbral máximo militar de aceptación")
     confidence: float = Field(0.0, description="Nivel de confianza normalizado entre 0.0 y 1.0")
-    detection_status: str = Field(..., description="SUCCESS, NO_MATCH, NO_FACE_DETECTED, ERROR")
+    detection_status: str = Field(
+        ...,
+        description="SUCCESS, NO_MATCH, NO_FACE_DETECTED, MODEL_LOADING, DEEPFACE_NOT_INSTALLED, ERROR",
+    )
     message: str = Field(..., description="Mensaje pericial explicativo")
     execution_time_ms: float = Field(..., description="Tiempo de inferencia en milisegundos")
 
@@ -24,6 +27,7 @@ class HealthResponse(BaseModel):
     engine: str
     model: str
     detector: str
-    db_path: str
     database_ready: bool
     total_subjects: int
+    model_ready: bool
+    model_error: Optional[str] = None
