@@ -142,6 +142,30 @@ class FaceServiceTests(unittest.TestCase):
 
             self.assertNotEqual(initial_signature, service._get_db_signature())
 
+    def test_index_signature_check_is_throttled(self) -> None:
+        service = FaceService()
+        service._last_db_signature = "unchanged"
+        service._last_signature_check = 9.0
+
+        with patch("app.services.face_service.DEEPFACE_AVAILABLE", True):
+            with patch("app.services.face_service.time.monotonic", return_value=10.0):
+                with patch.object(service, "_get_db_signature") as get_signature:
+                    service._ensure_index_loaded()
+
+        get_signature.assert_not_called()
+
+    def test_index_signature_check_resumes_after_interval(self) -> None:
+        service = FaceService()
+        service._last_db_signature = "unchanged"
+        service._last_signature_check = 9.0
+
+        with patch("app.services.face_service.DEEPFACE_AVAILABLE", True):
+            with patch("app.services.face_service.time.monotonic", return_value=11.1):
+                with patch.object(service, "_get_db_signature", return_value="unchanged") as get_signature:
+                    service._ensure_index_loaded()
+
+        get_signature.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()

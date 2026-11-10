@@ -40,9 +40,6 @@ namespace ProyectoIndividual.Vista.Monitoreo
                 MostrarTab(TabActual);
 
                 CargarReportes();
-                CargarPersonalRegistrado();
-                CargarVehiculosRegistrados();
-                CargarDiagnosticoMotor();
 
                 RegistrarScriptsGraficos();
             }

@@ -3,6 +3,7 @@ import logging
 import threading
 import importlib
 import importlib.util
+import time
 from pathlib import Path
 from typing import Any, Tuple, Optional, Dict, List
 
@@ -12,6 +13,7 @@ import numpy as np
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+DB_SIGNATURE_CHECK_INTERVAL_SECONDS = 2.0
 
 DeepFace: Any = None
 try:
@@ -59,6 +61,7 @@ class FaceService:
         # Caché en memoria de embeddings ArcFace por persona: {cedula: [(filename, norm_vec), ...]}
         self._embeddings_cache: Dict[str, List[Tuple[str, np.ndarray]]] = {}
         self._last_db_signature: Optional[str] = None
+        self._last_signature_check = 0.0
         self._cascade_lock = threading.Lock()
         self._index_lock = threading.Lock()
         self._inference_lock = threading.Lock()
@@ -160,8 +163,17 @@ class FaceService:
         if not DEEPFACE_AVAILABLE:
             return
         with self._index_lock:
+            now = time.monotonic()
+            if (
+                not force
+                and self._last_db_signature is not None
+                and now - self._last_signature_check < DB_SIGNATURE_CHECK_INTERVAL_SECONDS
+            ):
+                return
+
             sig = self._get_db_signature()
             if not force and sig == self._last_db_signature:
+                self._last_signature_check = now
                 return
 
             new_cache: Dict[str, List[Tuple[str, np.ndarray]]] = {}
@@ -182,6 +194,7 @@ class FaceService:
 
             self._embeddings_cache = new_cache
             self._last_db_signature = sig
+            self._last_signature_check = time.monotonic()
             total_embs = sum(len(v) for v in self._embeddings_cache.values())
             logger.info(
                 f"✅ Índice vectorial ArcFace actualizado: {len(self._embeddings_cache)} personas, {total_embs} muestras."
